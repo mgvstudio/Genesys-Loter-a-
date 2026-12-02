@@ -20,8 +20,6 @@ h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:900;line-height:1.05}
 .terms input{width:20px;height:20px;accent-color:var(--orange)}
 .terms a{color:var(--orange)}
 .genero{min-width:150px;padding:26px 32px;font-size:1.4rem;border-radius:20px}
-.modelos{margin:0 0 18px}
-.modelos .btn{padding:9px 18px;font-size:.95rem}
 .cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:640px}
 .carta{background:var(--cream);border:1px solid #e5e0d8;border-radius:12px;padding:6px;cursor:pointer;color:#1d1a24;font:900 clamp(.7rem,2.8vw,1.05rem) Roboto,sans-serif;text-transform:uppercase}
 .carta span{display:block;aspect-ratio:3/4;background-size:cover;border-radius:8px;margin-bottom:6px;position:relative}

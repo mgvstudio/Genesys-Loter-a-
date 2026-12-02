@@ -129,22 +129,22 @@ app.post('/api/generate', upload.single('image'), async (req, res) => {
       cropFace(genAI, imageData)
     ]);
 
-    const fondo = fs.readFileSync(path.join(__dirname, 'public', 'img', 'fondos', `${['papel', 'talavera', 'noche'].includes(req.body.modelo) ? req.body.modelo : carta.color}.jpg`)).toString('base64');
+    const fondo = fs.readFileSync(path.join(__dirname, 'public', 'img', 'fondos', `${carta.fondo}.jpg`)).toString('base64');
 
     const prompt = `Genera UNA sola ilustración vertical 3:4 para una carta de lotería mexicana con el retrato de la persona de la IMAGEN 1.
 
-ESTILO (obligatorio): retrato 3D REALISTA, render de alta calidad: volumen y profundidad, piel con textura natural, cabello detallado, iluminación de estudio cinematográfica con luz de contorno. NO caricatura, NO dibujo plano, NO ojos ni cabeza agrandados.
+ESTILO (obligatorio): DIBUJO ANIMADO, personaje 3D de película animada: formas suaves y estilizadas, piel lisa sin poros, ojos expresivos apenas más grandes, colores vivos, iluminación alegre. NO debe parecer fotografía ni retrato realista. Proporciones de adulto (no bebé ni chibi). El fondo conserva el estilo de la IMAGEN 2.
 
 REGLA PRINCIPAL, EL PARECIDO (por encima del estilo):
 - La cara debe ser la MISMA persona de la foto, reconocible al instante por quien la conoce. Usa el acercamiento del rostro como referencia exacta.
-- Copia sin cambiar: proporciones y forma de cara, cachetes y mandíbula, distancia entre ojos, forma de ojos, párpados y cejas, nariz, labios, dientes y sonrisa, orejas, línea y peinado del cabello, tono de piel, edad y complexión.
+- Como en una buena caricatura de autor, conserva y reconoce: proporciones y forma de cara, cachetes y mandíbula, distancia entre ojos, forma de ojos, párpados y cejas, nariz, labios, dientes y sonrisa, orejas, línea y peinado del cabello, tono de piel, edad y complexión.
 - NO embellezcas, NO adelgaces, NO rejuvenezcas, NO aclares la piel y NO suavices arrugas, lunares ni marcas.
 - Barba, bigote, lentes, gorra y accesorios: solo los de la foto, con la misma forma y densidad. No inventes ninguno.
-- El nombre de la carta es "${carta.nombre}"; exprésalo solo con la pose.
+- El nombre de la carta es "${carta.nombre}"; no cambies sus rasgos para expresarlo.
 
 ROPA: la misma prenda y colores de la foto; puedes añadir detalles bordados florales discretos.
 
-COMPOSICIÓN: medio cuerpo, el torso llega sólido hasta el borde inferior (sin desvanecidos ni viñetas), centrado, mirando a la cámara con sonrisa natural, una mano sosteniendo una pequeña flor. La cabeza queda en el centro despejado del fondo y por completo dentro del cuadro, dejando libre la esquina superior izquierda.
+COMPOSICIÓN: medio cuerpo, el torso llega sólido hasta el borde inferior (sin desvanecidos ni viñetas), centrado, mirando a la cámara. POSE Y DETALLE PROPIOS DE ESTA CARTA: ${carta.escena}. La forma principal del fondo (estrella, corazón, luna, rombo, abanico o corona) debe seguir reconocible alrededor del personaje. La cabeza queda en el centro del fondo, completa dentro del cuadro, dejando libre la esquina superior izquierda.
 
 FONDO: usa fielmente el diseño de la IMAGEN 2 (sus adornos, colores y composición), a sangre completa, sin marco ni borde.
 

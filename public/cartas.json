@@ -1,14 +1,14 @@
 [
- {"id":1,"genero":"mujer","nombre":"La Estrella","color":"amarillo"},
- {"id":2,"genero":"hombre","nombre":"El Creativo","color":"azul"},
- {"id":3,"genero":"mujer","nombre":"La Brillante","color":"rosa"},
- {"id":4,"genero":"hombre","nombre":"El Estratega","color":"verde"},
- {"id":5,"genero":"mujer","nombre":"La Inspiradora","color":"naranja"},
- {"id":6,"genero":"hombre","nombre":"El Conector","color":"azul"},
- {"id":7,"genero":"mujer","nombre":"La Idealista","color":"rosa"},
- {"id":8,"genero":"hombre","nombre":"El Visionario","color":"azul"},
- {"id":9,"genero":"mujer","nombre":"La Auténtica","color":"amarillo"},
- {"id":10,"genero":"hombre","nombre":"El Impulsor","color":"verde"},
- {"id":11,"genero":"mujer","nombre":"La Líder","color":"rojo"},
- {"id":12,"genero":"hombre","nombre":"El Good Vibes","color":"azul"}
+ {"id": 1, "genero": "mujer", "nombre": "La Estrella", "color": "amarillo", "escena": "guiñando un ojo, con destellos y una estrella dorada en la mano", "fondo": "amarillo"},
+ {"id": 2, "genero": "hombre", "nombre": "El Creativo", "color": "azul", "escena": "sosteniendo un pincel con pintura de colores, con salpicaduras alegres alrededor", "fondo": "alebrije"},
+ {"id": 3, "genero": "mujer", "nombre": "La Brillante", "color": "rosa", "escena": "señalando un foco encendido que flota sobre su palma", "fondo": "rosa"},
+ {"id": 4, "genero": "hombre", "nombre": "El Estratega", "color": "verde", "escena": "con una mano en la barbilla en gesto pensativo y una pieza de ajedrez en la otra", "fondo": "verde"},
+ {"id": 5, "genero": "mujer", "nombre": "La Inspiradora", "color": "naranja", "escena": "con la mano extendida de la que salen mariposas", "fondo": "papel"},
+ {"id": 6, "genero": "hombre", "nombre": "El Conector", "color": "azul", "escena": "haciendo el saludo de amor y paz, con listones de colores que se entrelazan", "fondo": "retro"},
+ {"id": 7, "genero": "mujer", "nombre": "La Idealista", "color": "rosa", "escena": "con las dos manos sobre el corazón, rodeada de pequeñas flores flotando", "fondo": "naranja"},
+ {"id": 8, "genero": "hombre", "nombre": "El Visionario", "color": "azul", "escena": "sosteniendo un catalejo, mirando con entusiasmo a la cámara", "fondo": "azul"},
+ {"id": 9, "genero": "mujer", "nombre": "La Auténtica", "color": "amarillo", "escena": "riendo con naturalidad, sosteniendo un ramo de flores mexicanas", "fondo": "amate"},
+ {"id": 10, "genero": "hombre", "nombre": "El Impulsor", "color": "verde", "escena": "con el pulgar arriba y un pequeño cohete de juguete despegando a su lado", "fondo": "neon"},
+ {"id": 11, "genero": "mujer", "nombre": "La Líder", "color": "rojo", "escena": "con los brazos cruzados, postura segura y una pequeña corona de flores flotando sobre la cabeza", "fondo": "rojo"},
+ {"id": 12, "genero": "hombre", "nombre": "El Good Vibes", "color": "azul", "escena": "haciendo la seña de shaka, relajado y sonriente, con notas musicales alrededor", "fondo": "noche"}
 ]
