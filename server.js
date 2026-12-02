@@ -129,7 +129,7 @@ app.post('/api/generate', upload.single('image'), async (req, res) => {
       cropFace(genAI, imageData)
     ]);
 
-    const fondo = fs.readFileSync(path.join(__dirname, 'public', 'img', 'fondos', `${carta.color}.jpg`)).toString('base64');
+    const fondo = fs.readFileSync(path.join(__dirname, 'public', 'img', 'fondos', `${['papel', 'talavera', 'noche'].includes(req.body.modelo) ? req.body.modelo : carta.color}.jpg`)).toString('base64');
 
     const prompt = `Genera UNA sola ilustración vertical 3:4 para una carta de lotería mexicana con el retrato de la persona de la IMAGEN 1.
 
@@ -144,9 +144,9 @@ REGLA PRINCIPAL, EL PARECIDO (por encima del estilo):
 
 ROPA: la misma prenda y colores de la foto; puedes añadir detalles bordados florales discretos.
 
-COMPOSICIÓN: medio cuerpo, el torso llega sólido hasta el borde inferior (sin desvanecidos ni viñetas), centrado, mirando a la cámara con sonrisa natural, una mano sosteniendo una pequeña flor. La cabeza queda delante de la aureola de rayos y por completo dentro del cuadro, dejando libre la esquina superior izquierda.
+COMPOSICIÓN: medio cuerpo, el torso llega sólido hasta el borde inferior (sin desvanecidos ni viñetas), centrado, mirando a la cámara con sonrisa natural, una mano sosteniendo una pequeña flor. La cabeza queda en el centro despejado del fondo y por completo dentro del cuadro, dejando libre la esquina superior izquierda.
 
-FONDO: usa el diseño de la IMAGEN 2 (aureola de rayos, flores, color), a sangre completa, sin marco ni borde.
+FONDO: usa fielmente el diseño de la IMAGEN 2 (sus adornos, colores y composición), a sangre completa, sin marco ni borde.
 
 SIN TEXTO, SIN LETRAS, SIN NÚMEROS y SIN LOGOS.`;
 
