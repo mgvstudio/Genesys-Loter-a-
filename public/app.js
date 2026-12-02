@@ -123,6 +123,8 @@ $('generateBtn').addEventListener('click', async () => {
         const res = await fetch('/api/generate', { method: 'POST', body: fd });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Error al generar la carta');
+        $('resultTitle').textContent = `¡Eres ${carta.nombre}!`;
+        $('resultTitle').dataset.color = carta.color;
         $('resultImage').src = data.image;
         $('qrImage').src = data.qrCode;
         $('downloadBtn').href = data.image;

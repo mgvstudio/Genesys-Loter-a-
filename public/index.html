@@ -10,12 +10,14 @@
 <header><img class="logo" src="img/genesys.svg" alt="Genesys"></header>
 
 <section class="screen active" id="s-gender">
-  <h1>La Lotería de los Recuerdos</h1>
-  <p class="sub">Una tradición, nuevos protagonistas</p>
-  <label class="terms"><input type="checkbox" id="termsCheckbox"> <span>Acepto los <a href="#" id="openTerms">Términos y Condiciones</a></span></label>
-  <div class="row">
-    <button class="btn genero" data-genero="hombre" disabled>Hombre</button>
-    <button class="btn genero" data-genero="mujer" disabled>Mujer</button>
+  <div class="glass">
+    <h1>La Lotería de los Recuerdos</h1>
+    <p class="sub">Una tradición, nuevos protagonistas</p>
+    <label class="terms"><input type="checkbox" id="termsCheckbox"> <span>Acepto los <a href="#" id="openTerms">Términos y Condiciones</a></span></label>
+    <div class="row">
+      <button class="btn genero" data-genero="hombre" disabled>Hombre</button>
+      <button class="btn genero" data-genero="mujer" disabled>Mujer</button>
+    </div>
   </div>
 </section>
 
@@ -35,12 +37,9 @@
 </section>
 
 <section class="screen" id="s-result">
-  <h1>¡Esta es tu carta!</h1>
-  <p class="sub">Escanea el QR para llevarla en tu celular</p>
-  <div class="result">
-    <img class="main" id="resultImage" alt="Tu carta de lotería">
-    <div class="qr"><img id="qrImage" alt="QR de descarga">Descárgala en tu celular</div>
-  </div>
+  <div class="qr"><img id="qrImage" alt="QR de descarga">Escanéalo y llévala en tu celular</div>
+  <h1 class="placa" id="resultTitle"></h1>
+  <div class="result"><img class="main" id="resultImage" alt="Tu carta de lotería"></div>
   <div class="row"><a class="btn" id="downloadBtn">Descargar</a><button class="btn ghost" id="newBtn">Crear otra</button></div>
 </section>
 
