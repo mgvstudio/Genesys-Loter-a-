@@ -1,7 +1,7 @@
 {
-  "name": "cessa-graduation-photos",
+  "name": "genesys-loteria",
   "version": "1.0.0",
-  "description": "Webapp para generar fotos de graduación universitaria con IA usando Gemini 2.5 Flash Image para CESSA Universidad",
+  "description": "La Lotería de los Recuerdos para Genesys: cartas de lotería con IA",
   "main": "server.js",
   "type": "module",
   "scripts": {
@@ -10,11 +10,10 @@
   },
   "keywords": [
     "ai",
-    "graduation",
-    "university",
+    "loteria",
+    "genesys",
     "photos",
-    "gemini",
-    "cessa"
+    "gemini"
   ],
   "author": "Development Factor",
   "license": "MIT",

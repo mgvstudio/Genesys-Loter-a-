@@ -24,3 +24,6 @@ Thumbs.db
 
 # Galería privada (fotos de personas)
 galeria/
+
+# Cartas generadas (fotos de personas)
+downloads/

@@ -1,0 +1,14 @@
+[
+ {"id":1,"genero":"mujer","nombre":"La Estrella","color":"amarillo"},
+ {"id":2,"genero":"hombre","nombre":"El Creativo","color":"azul"},
+ {"id":3,"genero":"mujer","nombre":"La Brillante","color":"rosa"},
+ {"id":4,"genero":"hombre","nombre":"El Estratega","color":"verde"},
+ {"id":5,"genero":"mujer","nombre":"La Inspiradora","color":"naranja"},
+ {"id":6,"genero":"hombre","nombre":"El Conector","color":"azul"},
+ {"id":7,"genero":"mujer","nombre":"La Idealista","color":"rosa"},
+ {"id":8,"genero":"hombre","nombre":"El Visionario","color":"azul"},
+ {"id":9,"genero":"mujer","nombre":"La Auténtica","color":"amarillo"},
+ {"id":10,"genero":"hombre","nombre":"El Impulsor","color":"verde"},
+ {"id":11,"genero":"mujer","nombre":"La Líder","color":"rojo"},
+ {"id":12,"genero":"hombre","nombre":"El Good Vibes","color":"azul"}
+]

@@ -3,141 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Human + Agent Portrait | monday.com</title>
-<meta property="og:url" content="https://monday-foto.onrender.com/">
-<meta property="og:type" content="website"><meta property="og:title" content="The Human + Agent Portrait | monday.com"><meta property="og:description" content="Meet Your New Teammate"><meta property="og:image" content="https://monday-foto.onrender.com/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="img/monday-icon.png">
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-<style>
-@font-face{font-family:'Poppins';font-weight:400;src:url(fonts-poppins/Poppins-Regular.ttf) format('truetype')}
-@font-face{font-family:'Poppins';font-weight:500;src:url(fonts-poppins/Poppins-Medium.ttf) format('truetype')}
-@font-face{font-family:'Poppins';font-weight:600;src:url(fonts-poppins/Poppins-SemiBold.ttf) format('truetype')}
-@font-face{font-family:'Poppins';font-weight:700;src:url(fonts-poppins/Poppins-Bold.ttf) format('truetype')}
-@font-face{font-family:'Poppins';font-weight:800;src:url(fonts-poppins/Poppins-ExtraBold.ttf) format('truetype')}
-:root{--bg:#ffffff;--card:#f5f6f8;--violet:#6161ff;--purple:#6161ff;--green:#00ca72;--yellow:#ffcb00;--red:#fb275d;--text:#181b34;--muted:#676879}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-body{font-family:'Poppins',sans-serif;background:var(--bg);background-image:radial-gradient(circle at 12% 18%,rgba(97,97,255,.10),transparent 38%),radial-gradient(circle at 88% 85%,rgba(0,202,114,.10),transparent 40%);background-attachment:fixed;color:var(--text);min-height:100vh;overflow-x:hidden}
-.logo{position:fixed;top:0;left:0;right:0;padding:10px 16px;background:#fff;box-shadow:0 2px 14px rgba(24,27,52,.08);font-weight:800;font-size:1.7rem;letter-spacing:-1px;z-index:50;display:flex;align-items:center;justify-content:center;gap:6px}
-.logo small{font-size:.6em;font-weight:600;color:var(--muted)}
-.logo img{height:46px}
-.logo .dots{display:inline-flex;gap:3px}.logo .dots i{display:block;width:8px;height:22px;border-radius:5px;transform:skewX(-20deg)}
-.screen{display:none;min-height:100vh;padding:90px 24px 40px;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.screen.active{display:flex}
-h1{font-size:clamp(2rem,6vw,3.6rem);font-weight:800;line-height:1.05;text-transform:uppercase}
-h1 .light{color:var(--violet)}h1 .plus{color:var(--green)}
-.sub{font-weight:600;margin:10px 0 24px;font-size:1.15rem}
-.desc{max-width:640px;color:var(--muted);line-height:1.5;margin-bottom:26px}
-.panel{background:var(--card);border:1px solid #e6e9ef;border-radius:20px;padding:28px;max-width:520px;width:100%}
-.btn{background:var(--purple);color:#fff;border:0;border-radius:50px;padding:14px 34px;font:600 1.05rem 'Poppins';cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:10px;justify-content:center}
-.btn:hover:not(:disabled){transform:translateY(-2px);background:#7878ff}
-.btn:disabled{background:#c3c6d4;cursor:not-allowed;opacity:.7}
-.btn.green{background:var(--green);color:#0b2a1b}.btn.ghost{background:transparent;border:2px solid var(--violet);color:var(--violet)}
-.terms{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0 22px;font-weight:500}
-.terms input{width:20px;height:20px;accent-color:var(--purple)}.terms a{color:var(--violet)}
-.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1000px;width:100%;margin:10px 0 24px}
-.agent{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.45));backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(24,27,52,.10),inset 0 1px 0 rgba(255,255,255,.9);border-radius:18px;overflow:hidden;cursor:pointer;transition:.2s;aspect-ratio:3/5;position:relative}
-.agent img{width:100%;height:100%;object-fit:contain;object-position:bottom;padding:10px 6px 0;filter:drop-shadow(0 8px 10px rgba(24,27,52,.18))}
-.agent:hover{transform:translateY(-4px)}
-.agent.selected{border-color:var(--green);box-shadow:0 0 0 4px rgba(0,202,114,.3);transform:scale(1.04)}
-.agent.selected::after{content:'✓';position:absolute;top:8px;right:8px;background:var(--green);color:#0b2a1b;width:28px;height:28px;border-radius:50%;font-weight:800;display:flex;align-items:center;justify-content:center}
-.preview{position:relative;display:inline-block;margin:14px 0}
-.preview img{max-height:38vh;border-radius:16px;display:block}
-.preview button{position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:1.2rem;cursor:pointer}
-.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.result{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:1000px}
-.photo-col{display:flex;flex-direction:column;align-items:center;gap:20px}
-.result img.main{max-height:62vh;max-width:min(90vw,460px);border-radius:20px;box-shadow:0 20px 50px rgba(24,27,52,.18)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-.modal.open{display:flex}
-.modal .box{background:#fff;color:#181b34;border-radius:18px;padding:28px;max-width:680px;max-height:90vh;overflow:auto;text-align:left;line-height:1.5}
-.modal li{margin:0 0 12px 18px}
-#cameraModal{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.cam{position:relative;display:block;line-height:0;width:min(86vw,820px);margin:0 auto}
-#cameraModal video{display:block;width:100%;height:auto;object-fit:cover;border-radius:16px;background:#000;transform:scaleX(-1)}
-#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(6rem,18vw,11rem);font-weight:800;line-height:1;color:#fff;text-shadow:0 0 30px rgba(0,0,0,.6);pointer-events:none}
-#cameraModal .box{background:#fff;color:var(--text);text-align:center;position:relative;max-width:none;max-height:none;overflow:visible;box-shadow:0 20px 60px rgba(24,27,52,.15);border:1px solid #e6e9ef}
-#loading{position:fixed;inset:0;background:rgba(255,255,255,.96);color:var(--text);z-index:200;display:none;flex-direction:column;gap:20px;align-items:center;justify-content:center;font-weight:600;font-size:1.2rem}
-.spin{width:64px;height:64px;border-radius:50%;border:6px solid var(--card);border-top-color:var(--green);border-right-color:var(--purple);border-bottom-color:var(--yellow);animation:r 1s linear infinite}
-@keyframes r{to{transform:rotate(360deg)}}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--red);color:#fff;padding:12px 24px;border-radius:12px;transition:.3s;z-index:300;font-weight:600}
-#toast.show{transform:translateX(-50%) translateY(0)}
-#btnAgentNext{position:sticky;bottom:16px;z-index:5;box-shadow:0 8px 24px rgba(97,97,255,.35)}
-#btnAgentNext:disabled{box-shadow:none}
-@media(max-width:800px){.modal{padding:10px}#cameraModal .box{padding:16px}.agents{grid-template-columns:repeat(2,1fr)}.logo{font-size:1.3rem;padding:8px 12px}.logo img{height:34px}.screen{padding-top:76px}#btnAgentNext{width:calc(100% - 8px);max-width:420px}}
-</style>
+<title>La Lotería de los Recuerdos | Genesys</title>
+<link rel="stylesheet" href="style.css">
 </head>
-<body oncontextmenu="return false;">
-<div class="logo"><img src="img/monday-logo-dark.png" alt="monday.com" onerror="this.remove();document.getElementById('wm').style.display='flex'"><span id="wm" style="display:none;align-items:center;gap:6px"><span class="dots"><i style="background:#fb275d"></i><i style="background:#ffcb00"></i><i style="background:#00ca72"></i></span>monday<small>.com</small></span></div>
+<body>
+<header><img class="logo" src="img/genesys-color-white.svg" alt="Genesys"></header>
 
-<!-- 1. Bienvenida + términos -->
-<section class="screen active" id="s-welcome">
-  <h1><span class="light">The Human</span> <span class="plus">+</span><br>Agent Portrait</h1>
-  <p class="sub">Meet Your New Teammate</p>
-  <p class="desc">Captura tu fotografía, elige al agente de monday.com con el que deseas interactuar y la inteligencia artificial los convertirá en un solo equipo. Al final podrás descargar tu retrato.</p>
-  <div class="panel">
-    <label class="terms"><input type="checkbox" id="termsCheckbox"> <span>Acepto los <a href="#" id="openTerms">Términos y Condiciones</a></span></label>
-    <button class="btn" id="btnStart" disabled>Comenzar</button>
-  </div>
-</section>
-
-<!-- 2. Elegir agente -->
-<section class="screen" id="s-agent">
-  <h1 style="font-size:clamp(1.6rem,4vw,2.6rem)"><span class="light">Elige a tu</span> agente</h1>
-  <p class="sub">¿Con quién quieres colaborar?</p>
-  <div class="agents" id="agents"></div>
-  <button class="btn" id="btnAgentNext" disabled>Continuar</button>
-</section>
-
-<!-- 3. Foto -->
-<section class="screen" id="s-photo">
-  <h1 style="font-size:clamp(1.6rem,4vw,2.6rem)"><span class="light">Tu</span> foto</h1>
-  <p class="sub">Toma una foto de frente, con buena luz</p>
-  <div class="preview" id="previewContainer" style="display:none"><img id="imagePreview" alt=""><button id="removeBtn" title="Quitar">×</button></div>
+<section class="screen active" id="s-gender">
+  <h1>La Lotería de los Recuerdos</h1>
+  <p class="sub">Una tradición, nuevos protagonistas</p>
+  <label class="terms"><input type="checkbox" id="termsCheckbox"> <span>Acepto los <a href="#" id="openTerms">Términos y Condiciones</a></span></label>
   <div class="row">
-    <button class="btn" id="cameraBtn">Tomar foto</button>
-    <button class="btn ghost" id="uploadBtn" hidden>Subir foto</button>
-    <input type="file" id="fileInput" accept="image/*" hidden>
-  </div>
-  <div class="row" style="margin-top:22px">
-    <button class="btn ghost" id="btnBackAgent" hidden>Cambiar agente</button>
-    <button class="btn green" id="generateBtn" disabled hidden>Generar retrato</button>
+    <button class="btn genero" data-genero="hombre" disabled>Hombre</button>
+    <button class="btn genero" data-genero="mujer" disabled>Mujer</button>
   </div>
 </section>
 
-<!-- 4. Resultado -->
+<section class="screen" id="s-card">
+  <h1>Elige tu carta</h1>
+  <p class="sub">¿Quién eres esta noche?</p>
+  <div class="cartas" id="cartas"></div>
+  <div class="row"><button class="btn ghost" id="backGender">Regresar</button><button class="btn" id="cardNext" disabled>Continuar</button></div>
+</section>
+
+<section class="screen" id="s-photo">
+  <h1 id="photoTitle">Tu foto</h1>
+  <p class="sub">De frente y con buena luz</p>
+  <img class="preview" id="imagePreview" alt="Vista previa de tu foto" hidden>
+  <div class="row"><button class="btn" id="cameraBtn">Tomar foto</button><button class="btn ghost" id="uploadBtn">Subir foto</button><input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden></div>
+  <div class="row"><button class="btn ghost" id="backCard">Cambiar carta</button><button class="btn" id="generateBtn" disabled>Crear mi carta</button></div>
+</section>
+
 <section class="screen" id="s-result">
-  <h1 style="font-size:clamp(1.6rem,4vw,2.6rem);margin-bottom:24px"><span class="light">Tu nuevo</span> equipo</h1>
+  <h1>¡Esta es tu carta!</h1>
+  <p class="sub">Escanea el QR para llevarla en tu celular</p>
   <div class="result">
-    <div class="photo-col">
-      <img class="main" id="resultImage" alt="Resultado">
-      <div class="row">
-        <button class="btn" id="downloadBtn">Descargar</button>
-        <button class="btn ghost" id="newBtn">Crear otro</button>
-      </div>
-    </div>
+    <img class="main" id="resultImage" alt="Tu carta de lotería">
+    <div class="qr"><img id="qrImage" alt="QR de descarga">Descárgala en tu celular</div>
   </div>
+  <div class="row"><a class="btn" id="downloadBtn">Descargar</a><button class="btn ghost" id="newBtn">Crear otra</button></div>
 </section>
 
 <div class="modal" id="termsModal"><div class="box">
-  <h2 style="margin-bottom:14px">Términos y Condiciones</h2>
+  <h2>Términos y Condiciones</h2>
   <ol>
-    <li><b>Consentimiento para fotografía y procesamiento con IA.</b> Autorizas que se tome tu fotografía y que sea procesada y alterada creativamente por un modelo de inteligencia artificial generativa. Los resultados son automáticos y con fines recreativos y demostrativos.</li>
-    <li><b>Marcas de terceros.</b> Las imágenes pueden incluir personajes o referencias de marcas de terceros únicamente con fines de demostración. No implica afiliación, patrocinio o respaldo adicional. Las marcas pertenecen a sus respectivos propietarios.</li>
-    <li><b>Exhibición pública.</b> Las fotografías originales y/o generadas podrán exhibirse en pantallas dentro del espacio del evento durante la actividad.</li>
-    <li><b>Registro de participantes.</b> Tu fotografía original y la generada se guardan en una galería privada, accesible solo para los organizadores.</li>
+    <li><b>Consentimiento.</b> Autorizas que se tome tu fotografía y que sea procesada por un modelo de inteligencia artificial generativa, con fines recreativos.</li>
+    <li><b>Exhibición pública.</b> Tu carta se mostrará en la pantalla del evento.</li>
+    <li><b>Registro.</b> Tu fotografía original y tu carta se guardan en una galería privada, accesible solo para los organizadores.</li>
     <li><b>Aceptación.</b> Si no estás de acuerdo, por favor abstente de participar.</li>
   </ol>
-  <button class="btn" id="closeTerms" style="margin-top:12px">Cerrar</button>
+  <button class="btn" id="closeTerms">Cerrar</button>
 </div></div>
 
 <div class="modal" id="cameraModal"><div class="box">
-  <div class="cam"><video id="cameraVideo" autoplay playsinline muted></video>
-  <div id="countdown">3</div></div>
-  <div class="row" style="margin-top:16px"><button class="btn green" id="captureBtn">Capturar foto</button><button class="btn ghost" id="closeCameraBtn">Cerrar</button></div>
+  <div class="cam"><video id="cameraVideo" autoplay playsinline muted></video><div id="countdown"></div></div>
+  <div class="row"><button class="btn" id="captureBtn">Capturar</button><button class="btn ghost" id="closeCameraBtn" style="color:var(--orange)">Cerrar</button></div>
 </div></div>
 
-<div id="loading"><div class="spin"></div><div>Creando tu foto con tu agente…</div><small style="color:var(--muted);font-weight:400">Esto toma unos segundos</small></div>
+<div id="loading"><div class="spin"></div><div>Creando tu carta…</div><small>Esto toma unos segundos</small></div>
 <div id="toast"></div>
 <script src="app.js"></script>
 </body>

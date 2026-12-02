@@ -25,12 +25,11 @@ export function photoHasBeard(genAI, photoBase64, mimeType) {
   ]);
 }
 
-// ¿El personaje que representa a la persona (no el agente) salió con barba?
-export function portraitHasBeard(genAI, portraitBase64, agentBase64) {
+// ¿El retrato ilustrado salió con barba?
+export function portraitHasBeard(genAI, portraitBase64) {
   return askYesNo(genAI, [
-    { text: 'IMAGEN A: retrato con dos personajes. IMAGEN B: el "agente". En la IMAGEN A, ignora al personaje que es el agente de la IMAGEN B y mira SOLO al otro personaje. ¿Ese otro personaje tiene barba, bigote, chivo o sombra de barba, aunque sea ligera? Responde únicamente SI o NO.' },
-    { text: 'IMAGEN A:' }, img(portraitBase64),
-    { text: 'IMAGEN B:' }, img(agentBase64, 'image/jpeg')
+    { text: '¿La persona ilustrada tiene barba, bigote, chivo o sombra de barba, aunque sea ligera? Responde únicamente SI o NO.' },
+    img(portraitBase64)
   ]);
 }
 

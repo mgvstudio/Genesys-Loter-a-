@@ -1,15 +1,10 @@
 const $ = id => document.getElementById(id);
-const TOTAL_AGENTS = 10;
-let cameraStream = null;
-let selectedAgent = null;
+let cameraStream = null, cartas = [], carta = null, photo = '';
 
 function show(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    $(id).classList.add('active');
-    document.body.classList.toggle('inner', id !== 's-welcome');
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     window.scrollTo(0, 0);
 }
-
 function showToast(msg) {
     const t = $('toast');
     t.textContent = msg;
@@ -17,42 +12,43 @@ function showToast(msg) {
     setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// Paso 1: términos
-$('termsCheckbox').addEventListener('change', e => { $('btnStart').disabled = !e.target.checked; });
-$('btnStart').addEventListener('click', () => show('s-agent'));
+// Paso 1: términos y género
+const generos = document.querySelectorAll('.genero');
+$('termsCheckbox').addEventListener('change', e => generos.forEach(b => { b.disabled = !e.target.checked; }));
 $('openTerms').addEventListener('click', e => { e.preventDefault(); $('termsModal').classList.add('open'); });
 $('closeTerms').addEventListener('click', () => $('termsModal').classList.remove('open'));
+fetch('cartas.json').then(r => r.json()).then(d => { cartas = d; });
 
-// Paso 2: agentes
-const grid = $('agents');
-for (let i = 1; i <= TOTAL_AGENTS; i++) {
-    const d = document.createElement('div');
-    d.className = 'agent';
-    d.innerHTML = `<img src="agents/thumb-${i}.png" alt="Agente ${i}">`;
-    d.addEventListener('click', () => {
-        document.querySelectorAll('.agent').forEach(a => a.classList.remove('selected'));
-        d.classList.add('selected');
-        selectedAgent = i;
-        $('btnAgentNext').disabled = false;
-    });
-    grid.appendChild(d);
+// Paso 2: carta
+function pintarCartas(genero) {
+    carta = null;
+    $('cardNext').disabled = true;
+    $('cartas').replaceChildren(...cartas.filter(c => c.genero === genero).map(c => {
+        const b = document.createElement('button');
+        b.className = 'carta';
+        b.innerHTML = `<span style="background-image:url(img/fondos/${c.color}.jpg)" data-num="${String(c.id).padStart(2, '0')}"></span>${c.nombre}`;
+        b.addEventListener('click', () => {
+            document.querySelectorAll('.carta').forEach(x => x.classList.toggle('selected', x === b));
+            carta = c;
+            $('cardNext').disabled = false;
+        });
+        return b;
+    }));
+    show('s-card');
 }
-$('btnAgentNext').addEventListener('click', () => { show('s-photo'); });
-$('btnBackAgent').addEventListener('click', () => show('s-agent'));
+generos.forEach(b => b.addEventListener('click', () => pintarCartas(b.dataset.genero)));
+$('backGender').addEventListener('click', () => show('s-gender'));
+$('cardNext').addEventListener('click', () => { $('photoTitle').textContent = carta.nombre; show('s-photo'); });
+$('backCard').addEventListener('click', () => show('s-card'));
 
-// Paso 3: foto
-function checkFormValid() {
-    $('generateBtn').disabled = !($('imagePreview').src || '').startsWith('data:image');
-}
+// Paso 3: foto con vista previa
 function setPreview(src) {
+    photo = src;
     $('imagePreview').src = src;
-    $('previewContainer').style.display = src ? 'inline-block' : 'none';
-    $('generateBtn').hidden = !src;
+    $('imagePreview').hidden = !src;
+    $('generateBtn').disabled = !src;
     $('cameraBtn').textContent = src ? 'Tomar otra' : 'Tomar foto';
-    $('cameraBtn').className = src ? 'btn ghost' : 'btn';
-    checkFormValid();
 }
-$('removeBtn').addEventListener('click', () => { setPreview(''); $('fileInput').value = ''; });
 $('uploadBtn').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', e => {
     const f = e.target.files[0];
@@ -78,9 +74,7 @@ $('cameraBtn').addEventListener('click', async () => {
         v.setAttribute('playsinline', '');
         v.muted = true;
         $('cameraModal').classList.add('open');
-        v.onloadedmetadata = fitCamera;
         try { await v.play(); } catch (e) { /* autoplay ya lo inicia */ }
-        fitCamera();
     } catch (err) {
         let msg = 'No se pudo acceder a la cámara.';
         if (err.name === 'NotFoundError') msg = 'No se detectó ninguna cámara.';
@@ -89,21 +83,6 @@ $('cameraBtn').addEventListener('click', async () => {
         showToast(msg);
     }
 });
-
-// Ajusta el recuadro a la proporción REAL de la cámara (vertical en celular) para no recortar la cara
-function fitCamera() {
-    const v = $('cameraVideo');
-    const cam = document.querySelector('#cameraModal .cam');
-    if (!v.videoWidth || !v.videoHeight || !cam) return;
-    const ratio = v.videoWidth / v.videoHeight;
-    const maxW = Math.min(window.innerWidth - 56, 820);
-    const maxH = window.innerHeight * 0.6;
-    const w = Math.max(160, Math.min(maxW, maxH * ratio));
-    cam.style.width = w + 'px';
-    v.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight;
-}
-window.addEventListener('resize', fitCamera);
-window.addEventListener('orientationchange', () => setTimeout(fitCamera, 300));
 
 function closeCamera() {
     $('cameraModal').classList.remove('open');
@@ -145,48 +124,35 @@ function dataURLtoFile(dataurl, filename) {
 
 // Generar
 $('generateBtn').addEventListener('click', async () => {
-    if (!selectedAgent) { showToast('Elige un agente'); show('s-agent'); return; }
     $('loading').style.display = 'flex';
     try {
         const fd = new FormData();
-        fd.append('image', dataURLtoFile($('imagePreview').src, 'foto.jpg'));
-        fd.append('agent', selectedAgent);
+        fd.append('image', await (await fetch(photo)).blob(), 'foto.jpg');
+        fd.append('carta', carta.id);
         const res = await fetch('/api/generate', { method: 'POST', body: fd });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al generar la imagen');
-
+        if (!res.ok) throw new Error(data.error || 'Error al generar la carta');
         $('resultImage').src = data.image;
-        window.lastDownloadUrl = data.downloadUrl;
+        $('qrImage').src = data.qrCode;
+        $('downloadBtn').href = data.image;
+        $('downloadBtn').download = `Loteria_${Date.now()}.png`;
         show('s-result');
-        if (window.confetti) {
-            confetti({ particleCount: 120, spread: 80, origin: { y: .6 }, colors: ['#6161ff', '#00ca72', '#ffcb00', '#fb275d', '#ff6b10'] });
-        }
     } catch (e) {
-        showToast(e.message || 'Error al generar la imagen');
+        showToast(e.message || 'Error al generar la carta');
     } finally {
         $('loading').style.display = 'none';
     }
 });
 
-// Resultado
-$('downloadBtn').addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.href = $('resultImage').src;
-    a.download = `HumanAgentPortrait_${Date.now()}.png`;
-    document.body.appendChild(a); a.click(); a.remove();
-});
 $('newBtn').addEventListener('click', () => {
-    selectedAgent = null;
-    document.querySelectorAll('.agent').forEach(a => a.classList.remove('selected'));
-    $('btnAgentNext').disabled = true;
     setPreview('');
     $('fileInput').value = '';
     $('termsCheckbox').checked = false;
-    $('btnStart').disabled = true;
-    show('s-welcome');
+    generos.forEach(b => { b.disabled = true; });
+    show('s-gender');
 });
 
 // Aviso si falta la API key
 fetch('/api/health').then(r => r.json()).then(d => {
-    if (!d.hasApiKey) showToast('⚠️ Configura GOOGLE_API_KEY en el archivo .env');
+    if (!d.hasApiKey) showToast('Configura GOOGLE_API_KEY en el archivo .env');
 }).catch(() => {});
