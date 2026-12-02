@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><img class="logo" src="img/genesys-color-white.svg" alt="Genesys"></header>
+<header><img class="logo" src="img/genesys.svg" alt="Genesys"></header>
 
 <section class="screen active" id="s-gender">
   <h1>La Lotería de los Recuerdos</h1>
@@ -30,7 +30,7 @@
   <h1 id="photoTitle">Tu foto</h1>
   <p class="sub">De frente y con buena luz</p>
   <img class="preview" id="imagePreview" alt="Vista previa de tu foto" hidden>
-  <div class="row"><button class="btn" id="cameraBtn">Tomar foto</button><button class="btn ghost" id="uploadBtn">Subir foto</button><input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden></div>
+  <div class="row"><button class="btn" id="cameraBtn">Tomar foto</button></div>
   <div class="row"><button class="btn ghost" id="backCard">Cambiar carta</button><button class="btn" id="generateBtn" disabled>Crear mi carta</button></div>
 </section>
 
@@ -57,7 +57,7 @@
 
 <div class="modal" id="cameraModal"><div class="box">
   <div class="cam"><video id="cameraVideo" autoplay playsinline muted></video><div id="countdown"></div></div>
-  <div class="row"><button class="btn" id="captureBtn">Capturar</button><button class="btn ghost" id="closeCameraBtn" style="color:var(--orange)">Cerrar</button></div>
+  <div class="row"><button class="btn" id="captureBtn">Capturar</button><button class="btn ghost" id="closeCameraBtn">Cerrar</button></div>
 </div></div>
 
 <div id="loading"><div class="spin"></div><div>Creando tu carta…</div><small>Esto toma unos segundos</small></div>

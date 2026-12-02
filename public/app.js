@@ -49,15 +49,6 @@ function setPreview(src) {
     $('generateBtn').disabled = !src;
     $('cameraBtn').textContent = src ? 'Tomar otra' : 'Tomar foto';
 }
-$('uploadBtn').addEventListener('click', () => $('fileInput').click());
-$('fileInput').addEventListener('change', e => {
-    const f = e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = ev => setPreview(ev.target.result);
-    r.readAsDataURL(f);
-});
-
 $('cameraBtn').addEventListener('click', async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast('Tu navegador no permite acceso a la cámara (usa HTTPS o localhost).');
@@ -146,7 +137,6 @@ $('generateBtn').addEventListener('click', async () => {
 
 $('newBtn').addEventListener('click', () => {
     setPreview('');
-    $('fileInput').value = '';
     $('termsCheckbox').checked = false;
     generos.forEach(b => { b.disabled = true; });
     show('s-gender');

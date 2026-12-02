@@ -12,17 +12,22 @@ const texto = (t, color, width, height) => sharp({
 }).png().toBuffer({ resolveWithObject: true });
 
 export async function armarCarta(arte, carta) {
-  const ilustracion = await sharp(arte).resize(1120, 1493, { fit: 'cover', position: 'top' }).png().toBuffer();
-  const nombre = await texto(carta.nombre.toUpperCase(), '#1d1a24', 1000, 100);
-  const numero = await texto(String(carta.id).padStart(2, '0'), '#1d1a24', 150, 70);
-  const base = Buffer.from(`<svg width="1200" height="1800" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1200" height="1800" rx="36" fill="#fff8ec"/>
-    <rect x="40" y="1555" width="1120" height="205" rx="12" fill="${PLACAS[carta.color]}"/></svg>`);
-  const sello = Buffer.from(`<svg width="${numero.info.width + 48}" height="${numero.info.height + 36}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" rx="16" fill="#fff8ec"/></svg>`);
+  const ilustracion = await sharp(arte).resize(1140, 1520, { fit: 'cover', position: 'top' }).png().toBuffer();
+  const nombre = await texto(carta.nombre.toUpperCase(), '#1d1a24', 980, 90);
+  const numero = await texto(String(carta.id).padStart(2, '0'), '#1d1a24', 150, 80);
+  const base = Buffer.from(`<svg width="1200" height="1760" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="1760" rx="40" fill="#fff8ec"/>
+    <rect x="30" y="1550" width="1140" height="180" rx="10" fill="${PLACAS[carta.color]}"/></svg>`);
+  // adorno de la esquina y halo claro para que el número se lea sobre el fondo
+  const petalos = [0, 45, 90, 135, 180, 225, 270, 315]
+    .map(g => `<ellipse cx="1088" cy="82" rx="9" ry="22" fill="#fff8ec" transform="rotate(${g} 1088 112)"/>`).join('');
+  const adornos = Buffer.from(`<svg width="1200" height="1760" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="h"><stop offset="55%" stop-color="#fff8ec" stop-opacity=".92"/><stop offset="100%" stop-color="#fff8ec" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="118" cy="112" r="105" fill="url(#h)"/>${petalos}<circle cx="1088" cy="112" r="11" fill="#ffc93c"/></svg>`);
   return sharp(base).composite([
-    { input: ilustracion, left: 40, top: 40 },
-    { input: sello, left: 66, top: 66 },
-    { input: numero.data, left: 90, top: 84 },
-    { input: nombre.data, left: Math.round((1200 - nombre.info.width) / 2), top: Math.round(1657 - nombre.info.height / 2) }
+    { input: ilustracion, left: 30, top: 30 },
+    { input: adornos, left: 0, top: 0 },
+    { input: numero.data, left: Math.round(118 - numero.info.width / 2), top: Math.round(112 - numero.info.height / 2) },
+    { input: nombre.data, left: Math.round((1200 - nombre.info.width) / 2), top: Math.round(1640 - nombre.info.height / 2) }
   ]).png().toBuffer();
 }

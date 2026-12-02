@@ -85,37 +85,6 @@ async function cleanOldFiles() {
   }
 }
 
-// Describe objetivamente los rasgos reales de la persona (evita inventar barba, lentes, etc.)
-async function describePerson(base64Image, mimeType) {
-  try {
-    const m = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash',
-      generationConfig: { temperature: 0.1 }
-    });
-    const r = await m.generateContent([
-      { text: `Analiza la foto y describe de forma objetiva y literal SOLO lo que se ve de la persona principal, para que un ilustrador la dibuje igual. Responde en español, en lista con estos puntos exactos (una línea cada uno, sin inventar nada):
-- Género aparente y edad aproximada:
-- Tono de piel (claro, medio, trigueño, moreno, oscuro) y subtono:
-- Forma de la cara y mandíbula:
-- Cabello: color, largo, estilo, volumen, línea del cabello/entradas/calvicie:
-- Cejas (grosor y color) y ojos (color, forma):
-- Nariz y boca/labios:
-- BARBA/BIGOTE/VELLO FACIAL: escribe "NO TIENE barba ni bigote (rostro rasurado/liso)" si no se ve vello facial; si lo tiene, describe tipo, largo y densidad. Una sombra o barba de uno o dos días cuenta como "barba muy corta".
-- Lentes: "SÍ lleva lentes (describe)" o "NO lleva lentes":
-- Complexión (delgada, media, robusta):
-- Ropa visible (prenda, color, cuello, mangas, estampados) y accesorios (gorra, collar, aretes, reloj):
-- Rasgos especiales (pecas, lunares, cicatrices, arrugas, hoyuelos):` },
-      { inlineData: { mimeType, data: base64Image } }
-    ]);
-    const t = (await r.response).text().trim();
-    console.log('Ficha de rasgos: ' + t);
-    return t;
-  } catch (e) {
-    console.error('No se pudo describir a la persona:', e.message);
-    return '';
-  }
-}
-
 // URL base pública (para que el QR funcione desde el celular)
 function getBaseUrl(req) {
   if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/$/, '');
@@ -154,9 +123,8 @@ app.post('/api/generate', upload.single('image'), async (req, res) => {
     const imageData = fs.readFileSync(imagePath);
     const base64Image = imageData.toString('base64');
 
-    // Paso previo: ficha objetiva de rasgos reales
-    const [ficha, tieneBarba, rostro] = await Promise.all([
-      describePerson(base64Image, req.file.mimetype),
+    // Paso previo: revisar barba y recortar el rostro
+    const [tieneBarba, rostro] = await Promise.all([
       photoHasBeard(genAI, base64Image, req.file.mimetype),
       cropFace(genAI, imageData)
     ]);
@@ -165,13 +133,15 @@ app.post('/api/generate', upload.single('image'), async (req, res) => {
 
     const prompt = `Genera UNA sola ilustración vertical 3:4 para una carta de lotería mexicana con el retrato de la persona de la IMAGEN 1.
 
-ESTILO (obligatorio): ILUSTRACIÓN pintada a mano tipo cartel de lotería mexicana, NO fotografía: pinceladas visibles, contornos definidos, sombreado simplificado, colores cálidos y saturados, sin textura fotográfica de piel. El rostro sigue siendo fiel a la persona real.
+ESTILO (obligatorio): retrato 3D REALISTA, render de alta calidad: volumen y profundidad, piel con textura natural, cabello detallado, iluminación de estudio cinematográfica con luz de contorno. NO caricatura, NO dibujo plano, NO ojos ni cabeza agrandados.
 
-REGLA PRINCIPAL, EL PARECIDO:
-- Conserva exactamente forma de cara y mandíbula, ojos, cejas, nariz, boca, tono y subtono de piel, color y estilo de cabello, edad aparente y complexión. No aclares la piel ni embellezcas cambiando rasgos.
-- Barba, bigote, lentes, gorra y accesorios: solo si la persona los tiene en la foto, con la MISMA densidad y largo (una sombra ligera se queda ligera). No inventes ninguno.
-- Es el personaje "${carta.nombre}": el personaje se expresa con la pose y la actitud, sin cambiar sus rasgos.
-${ficha ? `\nFICHA DE RASGOS REALES:\n${ficha}\n` : ''}
+REGLA PRINCIPAL, EL PARECIDO (por encima del estilo):
+- La cara debe ser la MISMA persona de la foto, reconocible al instante por quien la conoce. Usa el acercamiento del rostro como referencia exacta.
+- Copia sin cambiar: proporciones y forma de cara, cachetes y mandíbula, distancia entre ojos, forma de ojos, párpados y cejas, nariz, labios, dientes y sonrisa, orejas, línea y peinado del cabello, tono de piel, edad y complexión.
+- NO embellezcas, NO adelgaces, NO rejuvenezcas, NO aclares la piel y NO suavices arrugas, lunares ni marcas.
+- Barba, bigote, lentes, gorra y accesorios: solo los de la foto, con la misma forma y densidad. No inventes ninguno.
+- El nombre de la carta es "${carta.nombre}"; exprésalo solo con la pose.
+
 ROPA: la misma prenda y colores de la foto; puedes añadir detalles bordados florales discretos.
 
 COMPOSICIÓN: medio cuerpo, el torso llega sólido hasta el borde inferior (sin desvanecidos ni viñetas), centrado, mirando a la cámara con sonrisa natural, una mano sosteniendo una pequeña flor. La cabeza queda delante de la aureola de rayos y por completo dentro del cuadro, dejando libre la esquina superior izquierda.
@@ -181,7 +151,7 @@ FONDO: usa el diseño de la IMAGEN 2 (aureola de rayos, flores, color), a sangre
 SIN TEXTO, SIN LETRAS, SIN NÚMEROS y SIN LOGOS.`;
 
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash-image',
+      model: process.env.IMAGE_MODEL || 'gemini-3-pro-image',
       generationConfig: { temperature: 0.4, responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '3:4' } }
     });
 
@@ -191,7 +161,7 @@ SIN TEXTO, SIN LETRAS, SIN NÚMEROS y SIN LOGOS.`;
       { text: 'IMAGEN 2, FONDO DE LA CARTA:' },
       { inlineData: { mimeType: 'image/jpeg', data: fondo } },
       ...(rostro ? [
-        { text: 'ACERCAMIENTO DEL ROSTRO de la persona de la IMAGEN 1. La cara ilustrada debe ser un retrato fiel de ESTA cara:' },
+        { text: 'ACERCAMIENTO DEL ROSTRO de la persona de la IMAGEN 1. La cara del retrato debe ser exactamente ESTA cara:' },
         { inlineData: { mimeType: 'image/jpeg', data: rostro } }
       ] : []),
       { text: prompt },
@@ -205,7 +175,8 @@ SIN TEXTO, SIN LETRAS, SIN NÚMEROS y SIN LOGOS.`;
     for (let intento = 1; intento <= 3; intento++) {
       const result = await model.generateContent(parts);
       const response = await result.response;
-      const imagePart = response.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+      // el modelo puede mandar borradores (thought): se usa la imagen final
+      const imagePart = response.candidates?.[0]?.content?.parts?.filter(p => p.inlineData && !p.thought).pop();
       if (!imagePart) break;
       generatedImageBase64 = imagePart.inlineData.data;
       if (tieneBarba !== false || await portraitHasBeard(genAI, generatedImageBase64) !== true) break;
@@ -314,13 +285,13 @@ function sessionCookie(req, value, maxAge) {
 }
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Acceso · Galería</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#1a0f0c;color:#fff;font-family:system-ui,sans-serif}
-form{background:#2a1a15;padding:28px;border-radius:18px;box-shadow:0 10px 30px rgba(24,27,52,.1);width:100%;max-width:340px;text-align:center}
+<meta name="robots" content="noindex"><title>Acceso · Galería</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}
+form{background:#f7f5f2;padding:28px;border-radius:18px;box-shadow:0 10px 30px rgba(24,27,52,.1);width:100%;max-width:340px;text-align:center}
 img{height:40px}h1{font-size:1.2rem}label{display:block;text-align:left;font-size:.85rem;font-weight:600;margin-top:12px}
-input{background:#fff;color:#000;width:100%;padding:12px;margin-top:4px;border:1px solid #5a3a30;border-radius:10px;font-size:1rem}
+input{background:#fff;color:#000;width:100%;padding:12px;margin-top:4px;border:1px solid #d6d0c8;border-radius:10px;font-size:1rem}
 button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:50px;background:#ff4f1f;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
 .error{color:#d83a52;font-size:.9rem}</style></head><body>
-<form method="post" action="/galeria/login"><img src="/img/genesys-color-white.svg" alt="Genesys"><h1>Galería de fotos</h1>
+<form method="post" action="/galeria/login"><img src="/img/genesys.svg" alt="Genesys"><h1>Galería de fotos</h1>
 ${error ? `<p class="error">${error}</p>` : ''}
 <label>Usuario<input name="usuario" autocomplete="username" required></label>
 <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
@@ -369,10 +340,10 @@ app.get('/galeria', adminAuth, (req, res) => {
     return `<article><div class="fotos">${fig('original.jpg', 'Foto')}${fig('retrato.png', 'Retrato')}</div><p>${fecha} · ${CARTAS.find(c => c.id === Number(carta))?.nombre || ''}</p></article>`;
   }).join('');
   res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Galería · Lotería de los Recuerdos</title><style>body{margin:0;padding:16px;background:#1a0f0c;color:#fff;font-family:system-ui,sans-serif}h1{margin:0 0 16px;font-size:1.4rem}
-main{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}article{background:#2a1a15;border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
-.fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}a.dl{display:block;margin-top:6px;padding:8px 4px;border-radius:50px;background:#ff4f1f;color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;text-align:center}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header h1{margin:0}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:16px}.grupo{display:flex;flex-wrap:wrap;gap:8px}nav button{padding:9px 14px;border:2px solid #ff4f1f;border-radius:50px;background:#2a1a15;color:#ff4f1f;font-weight:600;cursor:pointer}nav button.activo,nav button.lleno{background:#ff4f1f;color:#fff}nav button:disabled{opacity:.45;cursor:default}.sel{display:flex;gap:6px;align-items:center;font-size:.8rem;padding:4px 0;cursor:pointer}header button{padding:8px 18px;border:2px solid #ff4f1f;border-radius:50px;background:#2a1a15;color:#ff4f1f;font-weight:600;cursor:pointer}
-img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#140b09;border-radius:8px;display:block}p{margin:8px 0 0;font-size:.9rem;font-weight:600}</style></head>
+<meta name="robots" content="noindex"><title>Galería · Lotería de los Recuerdos</title><style>body{margin:0;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}h1{margin:0 0 16px;font-size:1.4rem}
+main{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}article{background:#f7f5f2;border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}a.dl{display:block;margin-top:6px;padding:8px 4px;border-radius:50px;background:#ff4f1f;color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;text-align:center}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header h1{margin:0}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:16px}.grupo{display:flex;flex-wrap:wrap;gap:8px}nav button{padding:9px 14px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}nav button.activo,nav button.lleno{background:#ff4f1f;color:#fff}nav button:disabled{opacity:.45;cursor:default}.sel{display:flex;gap:6px;align-items:center;font-size:.8rem;padding:4px 0;cursor:pointer}header button{padding:8px 18px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}
+img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#eeeae4;border-radius:8px;display:block}p{margin:8px 0 0;font-size:.9rem;font-weight:600}</style></head>
 <body><header><h1>Galería (${items.length})</h1><form method="post" action="/galeria/salir"><button>Salir</button></form></header><form method="post" action="/galeria/descargar" id="descargas">
 <nav><span class="grupo"><button type="button" class="filtro activo" data-filtro="todo">Todo</button><button type="button" class="filtro" data-filtro="original">Fotos de personas</button><button type="button" class="filtro" data-filtro="retrato">Retratos generados</button></span>
 <span class="grupo"><button type="button" id="marcar">Seleccionar todas</button><button name="modo" value="seleccion" id="bajarSel" disabled>Descargar seleccionadas (0)</button><button name="modo" value="todo" class="lleno">Descargar todo</button></span></nav>
@@ -443,12 +414,12 @@ app.get('/d/:filename', (req, res) => {
 <title>Tu carta · La Lotería de los Recuerdos</title>
 <style>
 @font-face{font-family:Roboto;font-weight:500;src:url(/fonts/Roboto-Medium.ttf)}
-@font-face{font-family:Roboto;font-weight:700;src:url(/fonts/Roboto-Bold.ttf)}body{margin:0;background:#1a0f0c;font-family:Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
-header{width:100%;background:#2a1a15;padding:14px 18px;font-weight:700;font-size:1.2rem;color:#fff;box-sizing:border-box;border-bottom:1px solid #3a241d}
-.card{margin:18px;background:#2a1a15;border-radius:16px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.08);max-width:420px;width:calc(100% - 36px);box-sizing:border-box}
+@font-face{font-family:Roboto;font-weight:700;src:url(/fonts/Roboto-Bold.ttf)}body{margin:0;background:#ffffff;font-family:Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+header{width:100%;background:#fff;padding:14px 18px;font-weight:700;font-size:1.2rem;color:#1d1a24;box-sizing:border-box;border-bottom:1px solid #e5e0d8}
+.card{margin:18px;background:#f7f5f2;border-radius:16px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.08);max-width:420px;width:calc(100% - 36px);box-sizing:border-box}
 img{width:100%;border-radius:10px;display:block}
 a.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#ff4f1f;color:#fff;text-decoration:none;padding:14px;border-radius:10px;font-weight:600;margin-top:14px}</style></head>
-<body><header><img src="/img/genesys-color-white.svg" alt="Genesys" style="height:34px;width:auto;display:block;margin:0 auto"></header>
+<body><header><img src="/img/genesys.svg" alt="Genesys" style="height:34px;width:auto;display:block;margin:0 auto"></header>
 <div class="card"><img src="/downloads/${f}" alt="Tu carta">
 <a class="btn" href="/download/${f}" download>⬇ Descargar imagen</a></div></body></html>`);
 });
