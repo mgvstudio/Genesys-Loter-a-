@@ -426,6 +426,13 @@ a.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:
 
 // Pantalla principal: las cartas que se van creando
 app.get('/pantalla', (req, res) => res.sendFile(path.join(__dirname, 'public', 'pantalla.html')));
+// QR de descarga de cada carta, para la pantalla del evento
+app.get('/qr/:filename', async (req, res) => {
+  const f = req.params.filename;
+  if (!/^carta_\d+\.png$/.test(f) || !fs.existsSync(path.join(__dirname, 'downloads', f))) return res.sendStatus(404);
+  res.type('png').send(await QRCode.toBuffer(`${getBaseUrl(req)}/d/${f}`, { width: 400, margin: 2 }));
+});
+
 app.get('/api/cartas', (req, res) => {
   const dir = path.join(__dirname, 'downloads');
   const list = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => /^carta_\d+\.png$/.test(f)).sort().reverse();

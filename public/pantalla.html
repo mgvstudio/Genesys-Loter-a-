@@ -6,7 +6,10 @@ body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
 header{position:relative;z-index:2;background:#fff}.logo{height:7vh}
 main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 2vw 2vh}
 .fila{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:1.4vw;transition:top 1.2s ease,transform 1.2s ease,opacity 1.2s ease}
-.fila img{height:100%;min-width:0;object-fit:contain;animation:entra .9s cubic-bezier(.2,.9,.3,1.2) backwards}
+.item{display:flex;align-items:flex-end;justify-content:center;gap:.5vw;height:100%;min-width:0;animation:entra .9s cubic-bezier(.2,.9,.3,1.2) backwards}
+.item .foto{height:100%;min-width:0;flex:0 1 auto;object-fit:contain;object-position:bottom}
+.qrc{flex:none;text-align:center;font-weight:900;font-size:.8vw}
+.qrc img{display:block;width:100%;border:1px solid #e5e0d8;border-radius:8px}
 .fila.sale{transform:translateY(-110%);opacity:0}
 @keyframes entra{from{opacity:0;transform:translateY(60px) scale(.8) rotate(-4deg)}}
 #vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900}
@@ -16,7 +19,7 @@ main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 2vw 2vh}
 <script>
 // Las filas entran por abajo; con la pantalla llena, la de arriba sale, las demás suben y llega otra.
 const muro = document.getElementById('muro');
-const FILAS = 2, PAUSA = 4000;
+const FILAS = 2, PAUSA = 8000;
 let todas = [], nuevas = [], bolsa = [], primera = true;
 
 const revolver = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -34,7 +37,7 @@ async function actualizar() {
 // Orden aleatorio: no se repite ninguna hasta haber mostrado todas
 function tomar(n) {
   const fila = [], omitidas = [];
-  const visibles = new Set([...muro.querySelectorAll('.fila:not(.sale) img')].map(i => i.getAttribute('src')));
+  const visibles = new Set([...muro.querySelectorAll('.fila:not(.sale) .foto')].map(i => i.getAttribute('src')));
   const evitar = todas.length - visibles.size >= n; // si alcanzan, no repetir lo que ya está en pantalla
   while (fila.length < Math.min(n, todas.length)) {
     if (!nuevas.length && !bolsa.length) bolsa = revolver([...todas]);
@@ -55,19 +58,23 @@ function acomodar() {
 }
 
 function agregarFila() {
-  // columnas que caben según la forma de la pantalla (la carta mide 1200x1760)
-  const columnas = Math.max(1, Math.floor(muro.clientWidth / (muro.clientHeight / FILAS * 1200 / 1760 * 1.05)));
+  // columnas que caben: la carta (1200x1760) más su QR al lado (45% del ancho de la carta)
+  const columnas = Math.max(1, Math.floor(muro.clientWidth / (muro.clientHeight / FILAS * 1200 / 1760 * 1.55)));
   const srcs = tomar(columnas);
   if (!srcs.length) return;
   const fila = document.createElement('div');
   fila.className = 'fila';
   fila.style.top = `${muro.clientHeight}px`;
   srcs.forEach((src, i) => {
-    const img = new Image();
-    img.src = src;
-    img.style.animationDelay = `${i * .15}s`;
-    img.style.maxWidth = `calc((100% - ${(columnas - 1) * 1.4}vw) / ${columnas})`;
-    fila.appendChild(img);
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.style.animationDelay = `${i * .15}s`;
+    item.style.maxWidth = `calc((100% - ${(columnas - 1) * 1.4}vw) / ${columnas})`;
+    item.innerHTML = '<img class="foto" alt=""><div class="qrc"><img alt="QR">Descarga tu foto</div>';
+    item.querySelector('.foto').src = src;
+    item.querySelector('.qrc img').src = src.replace('/downloads/', '/qr/');
+    item.querySelector('.qrc').style.width = `${muro.clientHeight / FILAS * .96 * 1200 / 1760 * .45}px`;
+    fila.appendChild(item);
   });
   muro.appendChild(fila);
   fila.offsetHeight; // fija la posición inicial antes de animar
