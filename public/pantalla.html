@@ -5,11 +5,11 @@
 body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
 header{position:relative;z-index:2;background:#fff}.logo{height:7vh}
 main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 2vw 2vh}
-.fila{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:1.4vw;transition:top 1.2s ease,transform 1.2s ease,opacity 1.2s ease}
-.item{display:flex;align-items:flex-end;justify-content:center;gap:.5vw;height:100%;min-width:0;animation:entra .9s cubic-bezier(.2,.9,.3,1.2) backwards}
-.item .foto{height:100%;min-width:0;flex:0 1 auto;object-fit:contain;object-position:bottom}
-.qrc{flex:none;text-align:center;font-weight:900;font-size:.8vw}
-.qrc img{display:block;width:100%;border:1px solid #e5e0d8;border-radius:8px}
+.fila{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:.8vw;transition:top 1.2s ease,transform 1.2s ease,opacity 1.2s ease}
+.item{position:relative;flex:none;align-self:center;animation:entra .9s cubic-bezier(.2,.9,.3,1.2) backwards}
+.item .foto{display:block;width:100%;height:100%;object-fit:contain}
+/* QR encima de la carta, esquina superior derecha */
+.item .qr-carta{position:absolute;top:3%;right:4%;width:42%;border-radius:6px;box-shadow:0 2px 8px #0006}
 .fila.sale{transform:translateY(-110%);opacity:0}
 @keyframes entra{from{opacity:0;transform:translateY(60px) scale(.8) rotate(-4deg)}}
 #vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900}
@@ -19,7 +19,7 @@ main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 2vw 2vh}
 <script>
 // Las filas entran por abajo; con la pantalla llena, la de arriba sale, las demás suben y llega otra.
 const muro = document.getElementById('muro');
-const FILAS = 2, PAUSA = 8000;
+const FILAS = 3, PAUSA = 8000;
 let todas = [], nuevas = [], bolsa = [], primera = true;
 
 const revolver = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -58,8 +58,10 @@ function acomodar() {
 }
 
 function agregarFila() {
-  // columnas que caben: la carta (1200x1760) más su QR al lado (45% del ancho de la carta)
-  const columnas = Math.max(1, Math.floor(muro.clientWidth / (muro.clientHeight / FILAS * 1200 / 1760 * 1.55)));
+  // tantas cartas (1200x1760) como quepan a lo ancho
+  const alto = muro.clientHeight / FILAS * .96, ancho = alto * 1200 / 1760;
+  const hueco = innerWidth * .008;
+  const columnas = Math.max(1, Math.floor((muro.clientWidth + hueco) / (ancho + hueco)));
   const srcs = tomar(columnas);
   if (!srcs.length) return;
   const fila = document.createElement('div');
@@ -69,11 +71,11 @@ function agregarFila() {
     const item = document.createElement('div');
     item.className = 'item';
     item.style.animationDelay = `${i * .15}s`;
-    item.style.maxWidth = `calc((100% - ${(columnas - 1) * 1.4}vw) / ${columnas})`;
-    item.innerHTML = '<img class="foto" alt=""><div class="qrc"><img alt="QR">Descarga tu foto</div>';
+    item.style.width = `${ancho}px`;
+    item.style.height = `${alto}px`;
+    item.innerHTML = '<img class="foto" alt=""><img class="qr-carta" alt="QR para descargar">';
     item.querySelector('.foto').src = src;
-    item.querySelector('.qrc img').src = src.replace('/downloads/', '/qr/');
-    item.querySelector('.qrc').style.width = `${muro.clientHeight / FILAS * .96 * 1200 / 1760 * .45}px`;
+    item.querySelector('.qr-carta').src = src.replace('/downloads/', '/qr/');
     fila.appendChild(item);
   });
   muro.appendChild(fila);
@@ -94,7 +96,7 @@ function ciclo() {
 
 addEventListener('resize', acomodar);
 actualizar().then(() => {
-  ciclo(); setTimeout(ciclo, 900);
+  ciclo(); setTimeout(ciclo, 900); setTimeout(ciclo, 1800);
   setInterval(ciclo, PAUSA);
   setInterval(actualizar, 5000);
 });
