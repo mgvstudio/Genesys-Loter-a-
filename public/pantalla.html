@@ -3,24 +3,24 @@
 <link rel="stylesheet" href="style.css">
 <style>
 body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
-header{position:relative;z-index:2;background:#fff}.logo{height:7vh}
-main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 2vw 2vh}
-.fila{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:.8vw;transition:top 1.2s ease,transform 1.2s ease,opacity 1.2s ease}
-.item{position:relative;flex:none;align-self:center;animation:entra .9s cubic-bezier(.2,.9,.3,1.2) backwards}
+.logo{height:7vh}
+main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 2vw 2vh;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:.8vw}
+.casilla{position:relative;overflow:hidden}
+.item{position:absolute;inset:0;transition:transform 1.4s ease,opacity 1.4s ease}
 .item .foto{display:block;width:100%;height:100%;object-fit:contain}
-/* QR encima de la carta, esquina superior derecha */
-.item .qr-carta{position:absolute;top:3%;right:4%;width:42%;border-radius:6px;box-shadow:0 2px 8px #0006}
-.fila.sale{transform:translateY(-110%);opacity:0}
-@keyframes entra{from{opacity:0;transform:translateY(60px) scale(.8) rotate(-4deg)}}
+/* QR encima de la carta, esquina superior izquierda */
+.item .qr-carta{position:absolute;top:3%;left:4%;width:33%;border-radius:5px;box-shadow:0 2px 8px #0006}
+.item.entra{transform:translateX(100%);opacity:0}
+.item.sale{transform:translateX(-100%);opacity:0}
 #vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900}
 </style></head>
 <body><header><img class="logo" src="img/genesys.svg" alt="Genesys"></header>
 <main id="muro"><div id="vacio" hidden>Aquí aparecerán las cartas</div></main>
 <script>
-// Las filas entran por abajo; con la pantalla llena, la de arriba sale, las demás suben y llega otra.
+// Cuadrícula de 3 filas que cambia una carta a la vez: de izquierda a derecha, desde la fila de arriba hasta la tercera.
 const muro = document.getElementById('muro');
-const FILAS = 3, PAUSA = 8000;
-let todas = [], nuevas = [], bolsa = [], primera = true;
+const FILAS = 3, PAUSA = 4000; // milisegundos entre un cambio y otro
+let todas = [], nuevas = [], bolsa = [], casillas = [], turno = 0, primera = true, reloj;
 
 const revolver = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -31,73 +31,63 @@ async function actualizar() {
     todas = lista; primera = false;
     nuevas = nuevas.filter(s => todas.includes(s));
     bolsa = bolsa.filter(s => todas.includes(s));
+    document.getElementById('vacio').hidden = todas.length > 0;
   } catch (e) { /* se reintenta en el siguiente ciclo */ }
 }
 
-// Orden aleatorio: no se repite ninguna hasta haber mostrado todas
-function tomar(n) {
-  const fila = [], omitidas = [];
-  const visibles = new Set([...muro.querySelectorAll('.fila:not(.sale) .foto')].map(i => i.getAttribute('src')));
-  const evitar = todas.length - visibles.size >= n; // si alcanzan, no repetir lo que ya está en pantalla
-  while (fila.length < Math.min(n, todas.length)) {
-    if (!nuevas.length && !bolsa.length) bolsa = revolver([...todas]);
-    const src = nuevas.length ? nuevas.shift() : bolsa.pop();
-    if (evitar && visibles.has(src)) omitidas.push(src);
-    else if (!fila.includes(src)) fila.push(src);
-  }
-  bolsa.unshift(...omitidas); // salen en una fila posterior
-  return fila;
+// Siguiente carta que no esté ya en pantalla: primero las nuevas, luego al azar
+function siguiente() {
+  const visibles = new Set(casillas.map(c => c.dataset.src));
+  nuevas = nuevas.filter(s => !visibles.has(s));
+  if (nuevas.length) return nuevas.shift();
+  bolsa = bolsa.filter(s => !visibles.has(s));
+  if (!bolsa.length) bolsa = revolver(todas.filter(s => !visibles.has(s)));
+  return bolsa.pop();
 }
 
-function acomodar() {
-  const alto = muro.clientHeight / FILAS;
-  muro.querySelectorAll('.fila:not(.sale)').forEach((f, i) => {
-    f.style.height = `${alto * .96}px`;
-    f.style.top = `${i * alto}px`;
-  });
+function poner(casilla, src) {
+  casilla.dataset.src = src;
+  const item = document.createElement('div');
+  item.className = 'item entra';
+  item.innerHTML = '<img class="foto" alt=""><img class="qr-carta" alt="QR para descargar">';
+  item.querySelector('.foto').src = src;
+  item.querySelector('.qr-carta').src = src.replace('/downloads/', '/qr/');
+  const anterior = casilla.querySelector('.item:not(.sale)');
+  casilla.appendChild(item);
+  item.offsetHeight; // fija la posición inicial antes de animar
+  item.classList.remove('entra');
+  if (anterior) { anterior.classList.add('sale'); setTimeout(() => anterior.remove(), 1500); }
 }
 
-function agregarFila() {
-  // tantas cartas (1200x1760) como quepan a lo ancho
-  const alto = muro.clientHeight / FILAS * .96, ancho = alto * 1200 / 1760;
+// Tantas casillas (carta 1200x1760) como quepan en 3 filas
+function armar() {
   const hueco = innerWidth * .008;
+  const alto = (muro.clientHeight - hueco * (FILAS - 1)) / FILAS, ancho = Math.floor(alto * 1200 / 1760);
   const columnas = Math.max(1, Math.floor((muro.clientWidth + hueco) / (ancho + hueco)));
-  const srcs = tomar(columnas);
-  if (!srcs.length) return;
-  const fila = document.createElement('div');
-  fila.className = 'fila';
-  fila.style.top = `${muro.clientHeight}px`;
-  srcs.forEach((src, i) => {
-    const item = document.createElement('div');
-    item.className = 'item';
-    item.style.animationDelay = `${i * .15}s`;
-    item.style.width = `${ancho}px`;
-    item.style.height = `${alto}px`;
-    item.innerHTML = '<img class="foto" alt=""><img class="qr-carta" alt="QR para descargar">';
-    item.querySelector('.foto').src = src;
-    item.querySelector('.qr-carta').src = src.replace('/downloads/', '/qr/');
-    fila.appendChild(item);
+  casillas.forEach(c => c.remove());
+  casillas = Array.from({ length: columnas * FILAS }, () => {
+    const c = document.createElement('div');
+    c.className = 'casilla';
+    c.style.width = `${ancho}px`;
+    c.style.height = `${Math.floor(alto)}px`;
+    return muro.appendChild(c);
   });
-  muro.appendChild(fila);
-  fila.offsetHeight; // fija la posición inicial antes de animar
-  acomodar();
+  turno = 0; bolsa = [];
 }
 
-function ciclo() {
-  document.getElementById('vacio').hidden = todas.length > 0;
-  const filas = muro.querySelectorAll('.fila:not(.sale)');
-  if (filas.length >= FILAS || (!todas.length && filas.length)) {
-    const arriba = filas[0];
-    arriba.classList.add('sale');
-    setTimeout(() => arriba.remove(), 1300);
-  }
-  agregarFila();
+function paso() {
+  let espera = PAUSA;
+  const libre = casillas.findIndex(c => !c.dataset.src);
+  const i = libre >= 0 ? libre : turno;
+  const src = siguiente(); // si ya están todas en pantalla, no hay cambio
+  if (src) {
+    poner(casillas[i], src);
+    if (libre >= 0) espera = 300; // al arrancar se llena rápido
+    else turno = (turno + 1) % casillas.length;
+  } else espera = 1000;
+  reloj = setTimeout(paso, espera);
 }
 
-addEventListener('resize', acomodar);
-actualizar().then(() => {
-  ciclo(); setTimeout(ciclo, 900); setTimeout(ciclo, 1800);
-  setInterval(ciclo, PAUSA);
-  setInterval(actualizar, 5000);
-});
+addEventListener('resize', () => { clearTimeout(reloj); armar(); paso(); });
+actualizar().then(() => { armar(); paso(); setInterval(actualizar, 5000); });
 </script></body></html>
