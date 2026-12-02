@@ -133,11 +133,11 @@ app.post('/api/generate', upload.single('image'), async (req, res) => {
 
     const prompt = `Genera UNA sola ilustración vertical 3:4 para una carta de lotería mexicana con el retrato de la persona de la IMAGEN 1.
 
-ESTILO (obligatorio): DIBUJO ANIMADO, personaje 3D de película animada: formas suaves y estilizadas, piel lisa sin poros, ojos expresivos apenas más grandes, colores vivos, iluminación alegre. NO debe parecer fotografía ni retrato realista. Proporciones de adulto (no bebé ni chibi). El fondo conserva el estilo de la IMAGEN 2.
+ESTILO (obligatorio): LOTERÍA MEXICANA RETRO, como las cartas clásicas impresas de mediados del siglo XX: retrato pintado a mano en gouache y litografía antigua, volumen y proporciones naturales de adulto, pinceladas y grano de imprenta, contorno fino, tintas planas algo desgastadas, colores cálidos ligeramente desvaídos, textura de cartón envejecido. NO es dibujo animado, caricatura, anime ni 3D (nada de ojos agrandados ni piel plástica) y tampoco una fotografía. El fondo mantiene el diseño de la IMAGEN 2 con ese mismo acabado impreso retro.
 
 REGLA PRINCIPAL, EL PARECIDO (por encima del estilo):
 - La cara debe ser la MISMA persona de la foto, reconocible al instante por quien la conoce. Usa el acercamiento del rostro como referencia exacta.
-- Como en una buena caricatura de autor, conserva y reconoce: proporciones y forma de cara, cachetes y mandíbula, distancia entre ojos, forma de ojos, párpados y cejas, nariz, labios, dientes y sonrisa, orejas, línea y peinado del cabello, tono de piel, edad y complexión.
+- Como en un buen retrato pintado, conserva y reconoce: proporciones y forma de cara, cachetes y mandíbula, distancia entre ojos, forma de ojos, párpados y cejas, nariz, labios, dientes y sonrisa, orejas, línea y peinado del cabello, tono de piel, edad y complexión.
 - NO embellezcas, NO adelgaces, NO rejuvenezcas, NO aclares la piel y NO suavices arrugas, lunares ni marcas.
 - Barba, bigote, lentes, gorra y accesorios: solo los de la foto, con la misma forma y densidad. No inventes ninguno.
 - El nombre de la carta es "${carta.nombre}"; no cambies sus rasgos para expresarlo.
