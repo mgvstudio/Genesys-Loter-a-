@@ -28,9 +28,6 @@ h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:900;line-height:1.05}
 .preview{max-width:min(90vw,420px);max-height:48vh;border-radius:16px}
 .result{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center}
 .result .main{width:min(88vw,400px);border-radius:16px;box-shadow:0 14px 40px #0002}
-.qr{background:#fff;border:1px solid #e5e0d8;color:#1d1a24;border-radius:18px;padding:16px;width:250px;font-weight:700}
-.qr img{width:100%;display:block}
-#s-result .qr{width:210px;padding:12px;font-size:.9rem;margin-top:18px;background:var(--cream)}
 /* mismo estilo que la placa del nombre en la carta (colores de carta.js) */
 .placa{background:var(--placa,#ffe3b3);border:8px solid var(--cream);outline:1px solid #e5e0d8;border-radius:14px;padding:12px 18px;margin-bottom:18px;width:min(88vw,400px);font-size:clamp(1.4rem,6vw,1.9rem);text-transform:uppercase}
 .placa[data-color=azul]{--placa:#dcd9f2}.placa[data-color=rosa]{--placa:#ffd3e0}.placa[data-color=verde]{--placa:#ffe9bd}.placa[data-color=naranja]{--placa:#ffdcc2}.placa[data-color=rojo]{--placa:#ffd2c4}
