@@ -127,9 +127,6 @@ $('generateBtn').addEventListener('click', async () => {
         $('resultTitle').textContent = `¡Eres ${carta.nombre}!`;
         $('resultTitle').dataset.color = carta.color;
         $('resultImage').src = data.image;
-        $('qrImage').src = data.qrCode;
-        $('downloadBtn').href = data.image;
-        $('downloadBtn').download = `Loteria_${Date.now()}.png`;
         show('s-result');
     } catch (e) {
         showToast(e.message || 'Error al generar la carta');
