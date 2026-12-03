@@ -22,7 +22,7 @@ fetch('cartas.json').then(r => r.json()).then(d => { cartas = d; });
 // Paso 2: carta
 function pintarCartas(genero) {
     carta = null;
-    $('cardNext').disabled = true;
+    $('cardNext').hidden = true;
     $('cartas').replaceChildren(...cartas.filter(c => c.genero === genero).map(c => {
         const b = document.createElement('button');
         b.className = 'carta';
@@ -30,7 +30,8 @@ function pintarCartas(genero) {
         b.addEventListener('click', () => {
             document.querySelectorAll('.carta').forEach(x => x.classList.toggle('selected', x === b));
             carta = c;
-            $('cardNext').disabled = false;
+            $('cardNext').hidden = false;
+            $('cardNext').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
         return b;
     }));

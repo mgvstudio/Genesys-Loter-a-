@@ -20,7 +20,7 @@ h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:900;line-height:1.05}
 .terms input{width:20px;height:20px;accent-color:var(--orange)}
 .terms a{color:var(--orange)}
 .genero{min-width:150px;padding:26px 32px;font-size:1.4rem;border-radius:20px}
-.cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:640px}
+.cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 14px;width:100%;max-width:760px}
 .carta{background:var(--cream);border:1px solid #e5e0d8;border-radius:12px;padding:6px;cursor:pointer;color:#1d1a24;font:900 clamp(.7rem,2.8vw,1.05rem) Roboto,sans-serif;text-transform:uppercase}
 .carta span{display:block;aspect-ratio:3/4;background-size:cover;border-radius:8px;margin-bottom:6px;position:relative}
 .carta span::after{content:attr(data-num);position:absolute;top:6px;left:6px;background:var(--cream);border-radius:6px;padding:2px 6px;font-size:.8rem}
@@ -59,4 +59,11 @@ h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:900;line-height:1.05}
   #s-gender .row{max-width:260px;gap:10px}
   #s-gender .genero{padding:12px 8px;font-size:1.05rem;border-radius:14px}
   .btn{padding:11px 22px;font-size:.95rem}
+}
+/* pantallas grandes: cartas más grandes, 4 por fila y más aire entre filas */
+@media (min-width:900px){
+  .cartas{grid-template-columns:repeat(4,1fr);gap:34px 22px;max-width:1100px}
+  .carta{padding:8px;font-size:1.15rem;border-radius:14px}
+  .carta span{margin-bottom:10px}
+  #s-card .row{margin-top:34px}
 }
