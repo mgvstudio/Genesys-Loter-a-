@@ -22,6 +22,11 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// GALLERY_DIR apunta a un disco persistente (en Render, el disco normal se borra en cada deploy).
+// Si está definida, las cartas de la pantalla también se guardan en ese disco.
+const GALLERY_DIR = process.env.GALLERY_DIR || path.join(__dirname, 'galeria');
+const DOWNLOADS_DIR = path.join(process.env.GALLERY_DIR || __dirname, 'downloads');
+
 // Configuración de multer para manejar uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -53,7 +58,7 @@ const upload = multer({
 app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
-app.use('/downloads', express.static('downloads'));
+app.use('/downloads', express.static(DOWNLOADS_DIR));
 
 // Inicializar Gemini AI
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
@@ -61,7 +66,7 @@ const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 // Función para limpiar archivos antiguos (mantener solo 30)
 async function cleanOldFiles() {
   try {
-    const downloadDir = path.join(__dirname, 'downloads');
+    const downloadDir = DOWNLOADS_DIR;
     if (!fs.existsSync(downloadDir)) return;
     
     const files = fs.readdirSync(downloadDir)
@@ -193,11 +198,11 @@ SIN TEXTO, SIN LETRAS, SIN NÚMEROS y SIN LOGOS.`;
       
       // Guardar imagen en carpeta downloads
       const filename = `carta_${Date.now()}.png`;
-      const downloadPath = path.join(__dirname, 'downloads', filename);
-      const downloadDir = path.join(__dirname, 'downloads');
+      const downloadPath = path.join(DOWNLOADS_DIR, filename);
+      const downloadDir = DOWNLOADS_DIR;
       
       if (!fs.existsSync(downloadDir)) {
-        fs.mkdirSync(downloadDir);
+        fs.mkdirSync(downloadDir, { recursive: true });
       }
       
       fs.writeFileSync(downloadPath, Buffer.from(processedImageBase64, 'base64'));
@@ -249,8 +254,6 @@ SIN TEXTO, SIN LETRAS, SIN NÚMEROS y SIN LOGOS.`;
 });
 
 // ---------- Galería privada (quién se tomó foto) ----------
-// GALLERY_DIR permite apuntar a un disco persistente (en Render, el disco normal se borra en cada deploy)
-const GALLERY_DIR = process.env.GALLERY_DIR || path.join(__dirname, 'galeria');
 
 async function saveToGallery(originalBuffer, portraitBase64, cartaId) {
   try {
@@ -438,7 +441,7 @@ app.get('/galeria/foto/:name', adminAuth, (req, res) => {
 // Borrar fotos de la galería; un retrato borrado también se quita de la pantalla
 app.post('/galeria/borrar', adminAuth, express.urlencoded({ extended: false, limit: '2mb', parameterLimit: 20000 }), (req, res) => {
   const names = [].concat(req.body.f || []).filter(n => /^\d+_(original\.jpg|retrato\.png)$/.test(n));
-  const downloads = path.join(__dirname, 'downloads');
+  const downloads = DOWNLOADS_DIR;
   try {
     for (const name of names) {
       const file = path.join(GALLERY_DIR, name);
@@ -465,7 +468,7 @@ app.post('/galeria/borrar', adminAuth, express.urlencoded({ extended: false, lim
 // Página móvil de descarga (destino del QR)
 app.get('/d/:filename', (req, res) => {
   const f = path.basename(req.params.filename);
-  if (!/^carta_\d+\.png$/.test(f) || !fs.existsSync(path.join(__dirname, 'downloads', f))) {
+  if (!/^carta_\d+\.png$/.test(f) || !fs.existsSync(path.join(DOWNLOADS_DIR, f))) {
     return res.status(404).send('Imagen no encontrada');
   }
   res.send(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -487,12 +490,12 @@ app.get('/pantalla', (req, res) => res.sendFile(path.join(__dirname, 'public', '
 // QR de descarga de cada carta, para la pantalla del evento
 app.get('/qr/:filename', async (req, res) => {
   const f = req.params.filename;
-  if (!/^carta_\d+\.png$/.test(f) || !fs.existsSync(path.join(__dirname, 'downloads', f))) return res.sendStatus(404);
+  if (!/^carta_\d+\.png$/.test(f) || !fs.existsSync(path.join(DOWNLOADS_DIR, f))) return res.sendStatus(404);
   res.type('png').send(await QRCode.toBuffer(`${getBaseUrl(req)}/d/${f}`, { width: 400, margin: 2 }));
 });
 
 app.get('/api/cartas', (req, res) => {
-  const dir = path.join(__dirname, 'downloads');
+  const dir = DOWNLOADS_DIR;
   const list = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => /^carta_\d+\.png$/.test(f)).sort().reverse();
   res.set('Cache-Control', 'no-store').json(list.map(f => `/downloads/${f}`));
 });
@@ -509,7 +512,7 @@ app.get('/api/health', (req, res) => {
 // Endpoint para servir archivos de descarga
 app.get('/download/:filename', (req, res) => {
   const filename = path.basename(req.params.filename);
-  const filePath = path.join(__dirname, 'downloads', filename);
+  const filePath = path.join(DOWNLOADS_DIR, filename);
   
   if (/^carta_\d+\.png$/.test(filename) && fs.existsSync(filePath)) {
     res.download(filePath);
