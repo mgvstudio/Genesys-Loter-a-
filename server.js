@@ -288,7 +288,7 @@ function sessionCookie(req, value, maxAge) {
 }
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Acceso · Galería</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}
+<meta name="robots" content="noindex"><link rel="icon" type="image/png" href="/img/favicon.png"><title>Acceso · Galería</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}
 form{background:#f7f5f2;padding:28px;border-radius:18px;box-shadow:0 10px 30px rgba(24,27,52,.1);width:100%;max-width:340px;text-align:center}
 img{height:40px}h1{font-size:1.2rem}label{display:block;text-align:left;font-size:.85rem;font-weight:600;margin-top:12px}
 input{background:#fff;color:#000;width:100%;padding:12px;margin-top:4px;border:1px solid #d6d0c8;border-radius:10px;font-size:1rem}
@@ -343,7 +343,7 @@ app.get('/galeria', adminAuth, (req, res) => {
     return `<article><div class="fotos">${fig('original.jpg', 'Foto')}${fig('retrato.png', 'Retrato')}</div><p>${fecha} · ${CARTAS.find(c => c.id === Number(carta))?.nombre || ''}</p></article>`;
   }).join('');
   res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Galería · Lotería de los Recuerdos</title><style>body{margin:0;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}h1{margin:0 0 16px;font-size:1.4rem}
+<meta name="robots" content="noindex"><link rel="icon" type="image/png" href="/img/favicon.png"><title>Galería · Lotería de los Recuerdos</title><style>body{margin:0;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}h1{margin:0 0 16px;font-size:1.4rem}
 main{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}article{background:#f7f5f2;border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
 .fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}a.dl{display:block;margin-top:6px;padding:8px 4px;border-radius:50px;background:#ff4f1f;color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;text-align:center}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header h1{margin:0}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:16px}.grupo{display:flex;flex-wrap:wrap;gap:8px}nav button{padding:9px 14px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}nav button.activo,nav button.lleno{background:#ff4f1f;color:#fff}nav button:disabled{opacity:.45;cursor:default}.borrar{width:100%;margin-top:6px;padding:7px 4px;border:2px solid #c1121f;border-radius:50px;background:#fff;color:#c1121f;font-size:.8rem;font-weight:600;cursor:pointer}nav #borrarSel{border-color:#c1121f;color:#c1121f}dialog{margin:auto;border:0;border-radius:18px;padding:24px;width:min(90vw,360px);text-align:center;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#000a}dialog div{display:flex;gap:10px;justify-content:center;margin-top:18px}dialog button{padding:10px 22px;border:2px solid #ff4f1f;border-radius:50px;background:#fff;color:#ff4f1f;font-weight:600;cursor:pointer}dialog #si{background:#ff4f1f;color:#fff}dialog.peligro #si{background:#c1121f;border-color:#c1121f}.sel{display:flex;gap:6px;align-items:center;font-size:.8rem;padding:4px 0;cursor:pointer}header button{padding:8px 18px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}
 img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#eeeae4;border-radius:8px;display:block}p{margin:8px 0 0;font-size:.9rem;font-weight:600}</style></head>
@@ -472,7 +472,7 @@ app.get('/d/:filename', (req, res) => {
     return res.status(404).send('Imagen no encontrada');
   }
   res.send(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tu carta · La Lotería de los Recuerdos</title>
+<link rel="icon" type="image/png" href="/img/favicon.png"><title>Tu carta · La Lotería de los Recuerdos</title>
 <style>
 @font-face{font-family:Roboto;font-weight:500;src:url(/fonts/Roboto-Medium.ttf)}
 @font-face{font-family:Roboto;font-weight:700;src:url(/fonts/Roboto-Bold.ttf)}body{margin:0;background:#ffffff;font-family:Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
