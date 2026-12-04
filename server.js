@@ -336,25 +336,28 @@ app.get('/galeria', adminAuth, (req, res) => {
     .filter(Boolean);
   const cards = items.map(({ id, carta }) => {
     const fecha = new Date(Number(id)).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' });
-    const fig = (tipo, label) => `<figure data-tipo="${tipo.split('.')[0]}"><label class="sel"><input type="checkbox" name="f" value="${Number(id)}_${tipo}"> Elegir</label><a href="/galeria/foto/${Number(id)}_${tipo}" target="_blank"><img loading="lazy" src="/galeria/foto/${Number(id)}_${tipo}" alt="${label}"></a><a class="dl" href="/galeria/foto/${Number(id)}_${tipo}?descargar=1">Descargar ${label.toLowerCase()}</a></figure>`;
+    const fig = (tipo, label) => !fs.existsSync(path.join(GALLERY_DIR, `${Number(id)}_${tipo}`)) ? '' : `<figure data-tipo="${tipo.split('.')[0]}"><label class="sel"><input type="checkbox" name="f" value="${Number(id)}_${tipo}"> Elegir</label><a href="/galeria/foto/${Number(id)}_${tipo}" target="_blank"><img loading="lazy" src="/galeria/foto/${Number(id)}_${tipo}" alt="${label}"></a><a class="dl" href="/galeria/foto/${Number(id)}_${tipo}?descargar=1">Descargar ${label.toLowerCase()}</a><button type="button" class="borrar" data-f="${Number(id)}_${tipo}">Borrar ${label.toLowerCase()}</button></figure>`;
     return `<article><div class="fotos">${fig('original.jpg', 'Foto')}${fig('retrato.png', 'Retrato')}</div><p>${fecha} · ${CARTAS.find(c => c.id === Number(carta))?.nombre || ''}</p></article>`;
   }).join('');
   res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Galería · Lotería de los Recuerdos</title><style>body{margin:0;padding:16px;background:#ffffff;color:#1d1a24;font-family:system-ui,sans-serif}h1{margin:0 0 16px;font-size:1.4rem}
 main{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}article{background:#f7f5f2;border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
-.fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}a.dl{display:block;margin-top:6px;padding:8px 4px;border-radius:50px;background:#ff4f1f;color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;text-align:center}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header h1{margin:0}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:16px}.grupo{display:flex;flex-wrap:wrap;gap:8px}nav button{padding:9px 14px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}nav button.activo,nav button.lleno{background:#ff4f1f;color:#fff}nav button:disabled{opacity:.45;cursor:default}.sel{display:flex;gap:6px;align-items:center;font-size:.8rem;padding:4px 0;cursor:pointer}header button{padding:8px 18px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}a.dl{display:block;margin-top:6px;padding:8px 4px;border-radius:50px;background:#ff4f1f;color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;text-align:center}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header h1{margin:0}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:16px}.grupo{display:flex;flex-wrap:wrap;gap:8px}nav button{padding:9px 14px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}nav button.activo,nav button.lleno{background:#ff4f1f;color:#fff}nav button:disabled{opacity:.45;cursor:default}.borrar{width:100%;margin-top:6px;padding:7px 4px;border:2px solid #c1121f;border-radius:50px;background:#fff;color:#c1121f;font-size:.8rem;font-weight:600;cursor:pointer}nav #borrarSel{border-color:#c1121f;color:#c1121f}dialog{margin:auto;border:0;border-radius:18px;padding:24px;width:min(90vw,360px);text-align:center;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#000a}dialog div{display:flex;gap:10px;justify-content:center;margin-top:18px}dialog button{padding:10px 22px;border:2px solid #ff4f1f;border-radius:50px;background:#fff;color:#ff4f1f;font-weight:600;cursor:pointer}dialog #si{background:#ff4f1f;color:#fff}dialog.peligro #si{background:#c1121f;border-color:#c1121f}.sel{display:flex;gap:6px;align-items:center;font-size:.8rem;padding:4px 0;cursor:pointer}header button{padding:8px 18px;border:2px solid #ff4f1f;border-radius:50px;background:#f7f5f2;color:#ff4f1f;font-weight:600;cursor:pointer}
 img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#eeeae4;border-radius:8px;display:block}p{margin:8px 0 0;font-size:.9rem;font-weight:600}</style></head>
 <body><header><h1>Galería (${items.length})</h1><form method="post" action="/galeria/salir"><button>Salir</button></form></header><form method="post" action="/galeria/descargar" id="descargas">
 <nav><span class="grupo"><button type="button" class="filtro activo" data-filtro="todo">Todo</button><button type="button" class="filtro" data-filtro="original">Fotos de personas</button><button type="button" class="filtro" data-filtro="retrato">Retratos generados</button></span>
-<span class="grupo"><button type="button" id="marcar">Seleccionar todas</button><button name="modo" value="seleccion" id="bajarSel" disabled>Descargar seleccionadas (0)</button><button name="modo" value="todo" class="lleno">Descargar todo</button></span></nav>
+<span class="grupo"><button type="button" id="marcar">Seleccionar todas</button><button name="modo" value="seleccion" id="bajarSel" disabled>Descargar seleccionadas (0)</button><button type="button" id="borrarSel" disabled>Borrar seleccionadas (0)</button><button name="modo" value="todo" class="lleno">Descargar todo</button></span></nav>
 <input type="hidden" name="filtro" id="filtro" value="todo">
 <main>${cards || '<p>Todavía no hay fotos.</p>'}</main></form>
+<dialog id="modal"><p id="pregunta"></p><div><button type="button" id="no">Cancelar</button><button type="button" id="si">Aceptar</button></div></dialog>
 <script>
 const $$ = (q) => [...document.querySelectorAll(q)];
 const visibles = () => $$('figure input').filter(i => !i.closest('figure').hidden);
 function contar() {
   const n = $$('figure input:checked').length, b = document.getElementById('bajarSel');
   b.textContent = 'Descargar seleccionadas (' + n + ')'; b.disabled = !n;
+  const x = document.getElementById('borrarSel');
+  x.textContent = 'Borrar seleccionadas (' + n + ')'; x.disabled = !n;
   document.getElementById('marcar').textContent = visibles().length && visibles().every(i => i.checked) ? 'Quitar selección' : 'Seleccionar todas';
 }
 $$('.filtro').forEach(b => b.onclick = () => {
@@ -368,6 +371,34 @@ $$('.filtro').forEach(b => b.onclick = () => {
 document.getElementById('marcar').onclick = () => { const v = visibles(), on = !v.every(i => i.checked); v.forEach(i => i.checked = on); contar(); };
 document.getElementById('descargas').addEventListener('change', contar);
 contar();
+// Toda descarga o borrado se confirma en el modal
+const modal = document.getElementById('modal'), form = document.getElementById('descargas');
+let accion;
+function confirmar(texto, hacer, peligro) {
+  document.getElementById('pregunta').textContent = texto;
+  modal.classList.toggle('peligro', !!peligro);
+  accion = hacer; modal.showModal();
+}
+document.getElementById('no').onclick = () => modal.close();
+document.getElementById('si').onclick = () => { modal.close(); accion(); };
+async function borrar(nombres) {
+  const r = await fetch('/galeria/borrar', { method: 'POST', body: new URLSearchParams(nombres.map(n => ['f', n])) });
+  if (!r.ok) alert('No se pudo borrar. Vuelve a entrar e inténtalo de nuevo.');
+  location.reload();
+}
+const pedirBorrado = nombres => confirmar('¿Borrar ' + (nombres.length === 1 ? 'esta foto' : nombres.length + ' fotos') + '? No se puede deshacer. Los retratos también salen de la pantalla y su QR deja de funcionar.', () => borrar(nombres), true);
+$$('.borrar').forEach(b => b.onclick = () => pedirBorrado([b.dataset.f]));
+document.getElementById('borrarSel').onclick = () => pedirBorrado($$('figure input:checked').map(i => i.value));
+$$('a.dl').forEach(a => a.onclick = e => { e.preventDefault(); confirmar('¿Descargar esta foto?', () => { location.href = a.href; }); });
+form.onsubmit = e => {
+  e.preventDefault();
+  const modo = e.submitter.value;
+  confirmar(modo === 'todo' ? '¿Descargar todas las fotos?' : '¿Descargar las fotos seleccionadas?', () => {
+    let h = form.querySelector('input[name=modo]');
+    if (!h) { h = document.createElement('input'); h.type = 'hidden'; h.name = 'modo'; form.appendChild(h); }
+    h.value = modo; form.submit();
+  });
+};
 </script></body></html>`);
 });
 
@@ -402,6 +433,33 @@ app.get('/galeria/foto/:name', adminAuth, (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   if (req.query.descargar) return res.download(file);
   res.sendFile(file);
+});
+
+// Borrar fotos de la galería; un retrato borrado también se quita de la pantalla
+app.post('/galeria/borrar', adminAuth, express.urlencoded({ extended: false, limit: '2mb', parameterLimit: 20000 }), (req, res) => {
+  const names = [].concat(req.body.f || []).filter(n => /^\d+_(original\.jpg|retrato\.png)$/.test(n));
+  const downloads = path.join(__dirname, 'downloads');
+  try {
+    for (const name of names) {
+      const file = path.join(GALLERY_DIR, name);
+      if (!fs.existsSync(file)) continue;
+      if (name.endsWith('_retrato.png') && fs.existsSync(downloads)) {
+        const retrato = fs.readFileSync(file);
+        for (const d of fs.readdirSync(downloads).filter(d => /^carta_\d+\.png$/.test(d))) {
+          if (retrato.equals(fs.readFileSync(path.join(downloads, d)))) fs.unlinkSync(path.join(downloads, d));
+        }
+      }
+      fs.unlinkSync(file);
+      const id = name.split('_')[0];
+      if (!['original.jpg', 'retrato.png'].some(t => fs.existsSync(path.join(GALLERY_DIR, `${id}_${t}`)))) {
+        fs.rmSync(path.join(GALLERY_DIR, `${id}.json`), { force: true });
+      }
+    }
+    res.sendStatus(204);
+  } catch (e) {
+    console.error('Error al borrar:', e.message);
+    res.sendStatus(500);
+  }
 });
 
 // Página móvil de descarga (destino del QR)

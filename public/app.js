@@ -142,6 +142,15 @@ $('newBtn').addEventListener('click', () => {
     show('s-gender');
 });
 
+// Pantalla completa (el botón solo aparece si el navegador la permite)
+if (document.fullscreenEnabled) {
+    $('fullBtn').hidden = false;
+    $('fullBtn').addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(() => showToast('No se pudo abrir la pantalla completa.'));
+    });
+}
+
 // Aviso si falta la API key
 fetch('/api/health').then(r => r.json()).then(d => {
     if (!d.hasApiKey) showToast('Configura GOOGLE_API_KEY en el archivo .env');
