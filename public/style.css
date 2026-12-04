@@ -25,7 +25,7 @@ h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:900;line-height:1.05}
 .carta span{display:block;aspect-ratio:3/4;background-size:cover;border-radius:8px;margin-bottom:6px;position:relative}
 .carta span::after{content:attr(data-num);position:absolute;top:6px;left:6px;background:var(--cream);border-radius:6px;padding:2px 6px;font-size:.8rem}
 .carta.selected{outline:5px solid var(--orange);transform:scale(1.04)}
-.preview{max-width:min(90vw,420px);max-height:48vh;border-radius:16px}
+.preview{max-width:min(100%,420px);max-height:48vh;border-radius:16px}
 .result{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center}
 .result .main{width:min(88vw,400px);border-radius:16px;box-shadow:0 14px 40px #0002}
 /* mismo estilo que la placa del nombre en la carta (colores de carta.js) */
@@ -43,9 +43,9 @@ h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:900;line-height:1.05}
 @keyframes r{to{transform:rotate(360deg)}}
 #toast{color:#fff;position:fixed;left:50%;bottom:24px;transform:translate(-50%,200px);background:#c1121f;padding:12px 22px;border-radius:12px;z-index:30;transition:.3s;font-weight:700}
 #toast.show{transform:translate(-50%,0)}
-/* inicio: panel de cristal centrado bajo el logotipo; las manchas de color dan algo que difuminar sobre el blanco */
-#s-gender.active{position:relative;justify-content:center;min-height:calc(100vh - 80px);isolation:isolate}
-#s-gender::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 28% 32%,#ff4f1f66,transparent 24%),radial-gradient(circle at 74% 42%,#ffc93c80,transparent 24%),radial-gradient(circle at 38% 72%,#ff6fa055,transparent 24%),radial-gradient(circle at 70% 74%,#7b6cff44,transparent 22%)}
+/* inicio y foto: panel de cristal centrado bajo el logotipo; las manchas de color dan algo que difuminar sobre el blanco */
+#s-gender.active,#s-photo.active{position:relative;justify-content:center;min-height:calc(100vh - 80px);isolation:isolate}
+#s-gender::before,#s-photo::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 28% 32%,#ff4f1f66,transparent 24%),radial-gradient(circle at 74% 42%,#ffc93c80,transparent 24%),radial-gradient(circle at 38% 72%,#ff6fa055,transparent 24%),radial-gradient(circle at 70% 74%,#7b6cff44,transparent 22%)}
 .glass{display:flex;flex-direction:column;align-items:center;width:min(100%,560px);padding:36px 24px;border-radius:28px;background:#ffffff66;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid #ffffffcc;box-shadow:0 20px 60px #0000001a,inset 0 0 0 1px #0000000a}
 /* inicio en celular: casilla junto al texto y botones lado a lado */
 #s-gender .terms{text-align:left;justify-content:center}
